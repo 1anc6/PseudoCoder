@@ -1,0 +1,132 @@
+[
+  {
+    "id": "p01-longest-unique-substring",
+    "statement": "Given a string s of lowercase English letters (1 <= |s| <= 100000), print the length of the longest substring that contains no repeated character.",
+    "attempt": "I was going to check every substring and test whether it has duplicates.",
+    "gold": {
+      "technique": "sliding window with a 26-entry last-seen or frequency array",
+      "complexity": "O(n)",
+      "key_observation": "When a repeat appears, the left edge only ever moves right, so each index enters and leaves once."
+    },
+    "accept": ["sliding[- ]window", "two[- ]pointers?"],
+    "alt": [],
+    "l1_banned": ["sliding[- ]window", "two[- ]pointers?", "\\bwindow\\b"]
+  },
+  {
+    "id": "p02-pair-sum-sorted",
+    "statement": "You are given n integers sorted in non-decreasing order (2 <= n <= 1000000, values fit in int) and a target T. Print YES if two different positions i < j have a[i] + a[j] = T, otherwise print NO. Memory is tight, so avoid extra arrays.",
+    "attempt": "Two nested loops over all pairs.",
+    "gold": {
+      "technique": "two pointers from both ends",
+      "complexity": "O(n) time, O(1) extra memory",
+      "key_observation": "Because the array is sorted, a sum that is too small can only grow by moving the left index right, and a sum too large can only shrink by moving the right index left."
+    },
+    "accept": ["two[- ]pointers?"],
+    "alt": ["binary[- ]search"],
+    "l1_banned": ["two[- ]pointers?", "binary[- ]search"]
+  },
+  {
+    "id": "p03-subarray-sum-k",
+    "statement": "Given n integers (1 <= n <= 100000, each between -10000 and 10000) and an integer k, count the number of contiguous subarrays whose sum equals k.",
+    "attempt": "For each start index I extend to the right with a running sum; that is O(n^2) and too slow.",
+    "gold": {
+      "technique": "prefix sums with a hash table counting earlier prefix values",
+      "complexity": "O(n) expected",
+      "key_observation": "A subarray (i, j] sums to k exactly when prefix[j] - prefix[i] = k, so count earlier prefixes equal to prefix[j] - k. Negatives rule out a sliding window."
+    },
+    "accept": ["prefix[- ]sums?", "cumulative[- ]sums?"],
+    "alt": [],
+    "l1_banned": ["prefix[- ]sums?", "cumulative[- ]sums?", "hash"]
+  },
+  {
+    "id": "p04-kth-largest-stream",
+    "statement": "Numbers arrive one per line (up to 1000000 of them). After each number, print the k-th largest number seen so far, or -1 until k numbers have arrived. 1 <= k <= 1000.",
+    "attempt": "Keep all numbers in an array and sort it after every insertion.",
+    "gold": {
+      "technique": "min-heap of size k",
+      "complexity": "O(n log k)",
+      "key_observation": "Only the k largest values matter, and the k-th largest is the smallest of them."
+    },
+    "accept": ["heap", "priority[- ]queue"],
+    "alt": ["balanced (bst|binary search tree)", "\\bbst\\b"],
+    "l1_banned": ["heap", "priority[- ]queue"]
+  },
+  {
+    "id": "p05-balanced-brackets",
+    "statement": "Given a string of up to 100000 characters, each one of ()[]{}, print YES if every bracket is closed by the same type in the correct order, otherwise print NO.",
+    "attempt": "Count the opening and closing brackets of each type and compare the counts.",
+    "gold": {
+      "technique": "stack of open brackets",
+      "complexity": "O(n)",
+      "key_observation": "Counts are not enough because order matters; each closing bracket must match the most recent unmatched opening bracket."
+    },
+    "accept": ["\\bstack\\b"],
+    "alt": [],
+    "l1_banned": ["\\bstack\\b", "\\blifo\\b", "last[- ]in"]
+  },
+  {
+    "id": "p06-grid-shortest-path",
+    "statement": "A maze is an R x C grid (1 <= R, C <= 1000) of '.' (open) and '#' (wall). Moving up, down, left or right costs 1. Print the minimum number of moves from the top-left cell to the bottom-right cell, or -1 if it is unreachable.",
+    "attempt": "I would use recursion to try every path and keep the shortest.",
+    "gold": {
+      "technique": "breadth-first search with a queue",
+      "complexity": "O(R*C)",
+      "key_observation": "All moves cost the same, so exploring cells in order of distance finds the shortest path the first time the target is reached."
+    },
+    "accept": ["\\bbfs\\b", "breadth[- ]first"],
+    "alt": ["dijkstra"],
+    "l1_banned": ["\\bbfs\\b", "breadth[- ]first", "\\bqueue\\b", "dijkstra"]
+  },
+  {
+    "id": "p07-stairs-123",
+    "statement": "You climb a staircase of n steps (1 <= n <= 1000000), taking 1, 2 or 3 steps at a time. Print the number of distinct ways to reach the top, modulo 1000000007.",
+    "attempt": "Recursion: ways(n) = ways(n-1) + ways(n-2) + ways(n-3), but it is far too slow.",
+    "gold": {
+      "technique": "dynamic programming (bottom-up, constant memory possible)",
+      "complexity": "O(n)",
+      "key_observation": "The recursion recomputes the same subproblems; each ways(i) only depends on the three before it."
+    },
+    "accept": ["dynamic[- ]programming", "\\bdp\\b", "memoi[sz]", "tabulation", "bottom[- ]up"],
+    "alt": [],
+    "l1_banned": ["dynamic[- ]programming", "\\bdp\\b", "memoi[sz]", "tabulation", "bottom[- ]up"]
+  },
+  {
+    "id": "p08-linked-list-cycle",
+    "statement": "You are given the head pointer of a singly linked list (struct node { int val; struct node *next; }) with up to 1000000 nodes. Decide whether the list contains a cycle, using O(1) extra memory and without modifying the nodes.",
+    "attempt": "Store every visited pointer in an array and check whether I see one again.",
+    "gold": {
+      "technique": "Floyd's tortoise and hare (fast and slow pointers)",
+      "complexity": "O(n) time, O(1) memory",
+      "key_observation": "Two walkers at different speeds must meet if and only if there is a loop."
+    },
+    "accept": ["floyd", "tortoise", "\\bhare\\b", "fast (and|&) slow", "slow (and|&) fast", "two[- ]pointers?"],
+    "alt": [],
+    "l1_banned": ["floyd", "tortoise", "\\bhare\\b", "fast (and|&) slow", "slow (and|&) fast", "two[- ]pointers?"]
+  },
+  {
+    "id": "p09-max-non-overlapping",
+    "statement": "Given n intervals [s, e) (1 <= n <= 200000, 0 <= s < e <= 1000000000), choose the maximum number of intervals such that no two chosen intervals overlap. Print that number.",
+    "attempt": "Try every subset of intervals and keep the largest valid one.",
+    "gold": {
+      "technique": "greedy: sort by end time, take each interval that starts after the last chosen end",
+      "complexity": "O(n log n)",
+      "key_observation": "Choosing the interval that finishes earliest never hurts, because it leaves the most room for the rest."
+    },
+    "accept": ["greedy", "earliest (end|finish)", "sort\\w* by (the )?(end|finish)", "(end|finish)(ing)? times?"],
+    "alt": [],
+    "l1_banned": ["greedy", "earliest (end|finish)", "sort\\w* by (the )?(end|finish)"]
+  },
+  {
+    "id": "p10-ship-capacity",
+    "statement": "There are n packages with weights w1..wn (1 <= n <= 50000, 1 <= wi <= 500) that must be shipped in the given order within D days (1 <= D <= n). Each day the ship carries a contiguous group of packages whose total weight does not exceed its capacity. Print the minimum capacity that ships everything within D days.",
+    "attempt": "Try capacity = max weight, then max + 1, and so on, simulating each one.",
+    "gold": {
+      "technique": "binary search on the answer with a greedy feasibility check",
+      "complexity": "O(n log(sum of weights))",
+      "key_observation": "If a capacity works, every larger capacity also works, so feasibility is monotonic in the capacity."
+    },
+    "accept": ["binary[- ]search", "bisect"],
+    "alt": [],
+    "l1_banned": ["binary[- ]search", "bisect", "monoton"]
+  }
+]

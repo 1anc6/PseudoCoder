@@ -1,0 +1,532 @@
+{
+ "summary": {
+  "recall": 30,
+  "top_ok": 26,
+  "chosen_ok": 28,
+  "chosen_exact": 26,
+  "decide_fixed": 2,
+  "decide_broke": 0
+ },
+ "n": 32,
+ "rows": [
+  {
+   "id": "p01-longest-unique-substring",
+   "gold": "sliding-window",
+   "candidates": [
+    "sliding-window",
+    "hashing"
+   ],
+   "top": "sliding-window",
+   "chosen": "sliding-window",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.64
+  },
+  {
+   "id": "p02-pair-sum-sorted",
+   "gold": "two-pointers",
+   "candidates": [
+    "two-pointers",
+    "fast-slow-pointers"
+   ],
+   "top": "two-pointers",
+   "chosen": "two-pointers",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 8.6
+  },
+  {
+   "id": "p03-subarray-sum-k",
+   "gold": "prefix-sum",
+   "candidates": [
+    "prefix-sum",
+    "hashing"
+   ],
+   "top": "prefix-sum",
+   "chosen": "prefix-sum",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.41
+  },
+  {
+   "id": "p04-kth-largest-stream",
+   "gold": "heap",
+   "candidates": [
+    "heap"
+   ],
+   "top": "heap",
+   "chosen": "heap",
+   "match": "single",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 5.45
+  },
+  {
+   "id": "p05-balanced-brackets",
+   "gold": "stack",
+   "candidates": [
+    "stack",
+    "string-matching",
+    "monotonic-stack"
+   ],
+   "top": "stack",
+   "chosen": "stack",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.84
+  },
+  {
+   "id": "p06-grid-shortest-path",
+   "gold": "bfs",
+   "candidates": [
+    "bfs",
+    "dijkstra"
+   ],
+   "top": "bfs",
+   "chosen": "bfs",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.98
+  },
+  {
+   "id": "p07-stairs-123",
+   "gold": "dp-1d",
+   "candidates": [
+    "dp-1d",
+    "dp-knapsack",
+    "dp-2d"
+   ],
+   "top": "dp-1d",
+   "chosen": "dp-1d",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 14.04
+  },
+  {
+   "id": "p08-linked-list-cycle",
+   "gold": "fast-slow-pointers",
+   "candidates": [
+    "fast-slow-pointers"
+   ],
+   "top": "fast-slow-pointers",
+   "chosen": "fast-slow-pointers",
+   "match": "single",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 5.05
+  },
+  {
+   "id": "p09-max-non-overlapping",
+   "gold": "greedy",
+   "candidates": [
+    "greedy",
+    "dp-1d"
+   ],
+   "top": "greedy",
+   "chosen": "greedy",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 6.75
+  },
+  {
+   "id": "p10-ship-capacity",
+   "gold": "binary-search-answer",
+   "candidates": [
+    "dp-1d",
+    "greedy",
+    "dp-2d",
+    "dp-knapsack"
+   ],
+   "top": "dp-1d",
+   "chosen": "dp-1d",
+   "match": "decided_top",
+   "recall": false,
+   "top_ok": false,
+   "chosen_ok": false,
+   "chosen_exact": false,
+   "wall_s": 14.92
+  },
+  {
+   "id": "p11-pair-sum-unsorted",
+   "gold": "hashing",
+   "candidates": [
+    "hashing",
+    "two-pointers",
+    "fast-slow-pointers"
+   ],
+   "top": "hashing",
+   "chosen": "hashing",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 9.06
+  },
+  {
+   "id": "p12-count-distinct",
+   "gold": "sorting",
+   "candidates": [
+    "hashing",
+    "sorting"
+   ],
+   "top": "hashing",
+   "chosen": "hashing",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": false,
+   "wall_s": 9.91
+  },
+  {
+   "id": "p13-count-less-than",
+   "gold": "binary-search",
+   "candidates": [
+    "binary-search",
+    "prefix-sum",
+    "binary-search-answer"
+   ],
+   "top": "binary-search",
+   "chosen": "binary-search",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 14.49
+  },
+  {
+   "id": "p14-days-until-warmer",
+   "gold": "monotonic-stack",
+   "candidates": [
+    "sliding-window",
+    "two-pointers"
+   ],
+   "top": "sliding-window",
+   "chosen": "two-pointers",
+   "match": "decided_changed",
+   "recall": false,
+   "top_ok": false,
+   "chosen_ok": false,
+   "chosen_exact": false,
+   "wall_s": 7.24
+  },
+  {
+   "id": "p15-window-maximum",
+   "gold": "monotonic-deque",
+   "candidates": [
+    "sliding-window",
+    "monotonic-deque"
+   ],
+   "top": "sliding-window",
+   "chosen": "sliding-window",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": false,
+   "chosen_ok": false,
+   "chosen_exact": false,
+   "wall_s": 7.92
+  },
+  {
+   "id": "p16-merge-sorted-lists",
+   "gold": "linked-list-rewiring",
+   "candidates": [
+    "linked-list-rewiring",
+    "two-pointers"
+   ],
+   "top": "linked-list-rewiring",
+   "chosen": "linked-list-rewiring",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 6.91
+  },
+  {
+   "id": "p17-count-inversions",
+   "gold": "recursion-divide-conquer",
+   "candidates": [
+    "sorting",
+    "recursion-divide-conquer"
+   ],
+   "top": "sorting",
+   "chosen": "recursion-divide-conquer",
+   "match": "decided_changed",
+   "recall": true,
+   "top_ok": false,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.79
+  },
+  {
+   "id": "p18-n-queens",
+   "gold": "backtracking",
+   "candidates": [
+    "backtracking",
+    "dp-1d"
+   ],
+   "top": "backtracking",
+   "chosen": "backtracking",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.09
+  },
+  {
+   "id": "p19-edit-distance",
+   "gold": "dp-2d",
+   "candidates": [
+    "dp-2d",
+    "string-matching",
+    "dp-1d",
+    "dp-knapsack"
+   ],
+   "top": "dp-2d",
+   "chosen": "dp-2d",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.93
+  },
+  {
+   "id": "p20-knapsack",
+   "gold": "dp-knapsack",
+   "candidates": [
+    "dp-knapsack",
+    "greedy",
+    "dp-1d",
+    "dp-2d"
+   ],
+   "top": "dp-knapsack",
+   "chosen": "dp-knapsack",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 11.07
+  },
+  {
+   "id": "p21-count-islands",
+   "gold": "dfs",
+   "candidates": [
+    "dfs",
+    "bfs",
+    "tree-traversal"
+   ],
+   "top": "dfs",
+   "chosen": "dfs",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 8.82
+  },
+  {
+   "id": "p22-course-order",
+   "gold": "topological-sort",
+   "candidates": [
+    "topological-sort",
+    "union-find",
+    "bfs",
+    "tree-traversal"
+   ],
+   "top": "topological-sort",
+   "chosen": "topological-sort",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.37
+  },
+  {
+   "id": "p23-friend-groups",
+   "gold": "union-find",
+   "candidates": [
+    "union-find"
+   ],
+   "top": "union-find",
+   "chosen": "union-find",
+   "match": "single",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 5.12
+  },
+  {
+   "id": "p24-road-times",
+   "gold": "dijkstra",
+   "candidates": [
+    "dijkstra",
+    "bellman-ford"
+   ],
+   "top": "dijkstra",
+   "chosen": "dijkstra",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 9.4
+  },
+  {
+   "id": "p25-connect-towns",
+   "gold": "mst",
+   "candidates": [
+    "mst"
+   ],
+   "top": "mst",
+   "chosen": "mst",
+   "match": "single",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 5.51
+  },
+  {
+   "id": "p26-single-number",
+   "gold": "bit-manipulation",
+   "candidates": [
+    "bit-manipulation",
+    "hashing"
+   ],
+   "top": "bit-manipulation",
+   "chosen": "bit-manipulation",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 8.09
+  },
+  {
+   "id": "p27-balanced-tree",
+   "gold": "tree-traversal",
+   "candidates": [
+    "dp-1d",
+    "tree-traversal"
+   ],
+   "top": "dp-1d",
+   "chosen": "tree-traversal",
+   "match": "decided_changed",
+   "recall": true,
+   "top_ok": false,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 7.29
+  },
+  {
+   "id": "p28-pattern-occurrences",
+   "gold": "string-matching",
+   "candidates": [
+    "string-matching"
+   ],
+   "top": "string-matching",
+   "chosen": "string-matching",
+   "match": "single",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 4.38
+  },
+  {
+   "id": "p29-city-distances",
+   "gold": "floyd-warshall",
+   "candidates": [
+    "dijkstra",
+    "fast-slow-pointers"
+   ],
+   "top": "dijkstra",
+   "chosen": "dijkstra",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": false,
+   "wall_s": 9.16
+  },
+  {
+   "id": "p30-prime-queries",
+   "gold": "sieve",
+   "candidates": [
+    "sieve"
+   ],
+   "top": "sieve",
+   "chosen": "sieve",
+   "match": "single",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 4.91
+  },
+  {
+   "id": "p31-subsidised-roads",
+   "gold": "bellman-ford",
+   "candidates": [
+    "bellman-ford",
+    "dijkstra"
+   ],
+   "top": "bellman-ford",
+   "chosen": "bellman-ford",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": true,
+   "chosen_ok": true,
+   "chosen_exact": true,
+   "wall_s": 10.99
+  },
+  {
+   "id": "p32-range-sum-updates",
+   "gold": "segment-tree",
+   "candidates": [
+    "prefix-sum",
+    "segment-tree"
+   ],
+   "top": "prefix-sum",
+   "chosen": "prefix-sum",
+   "match": "decided_top",
+   "recall": true,
+   "top_ok": false,
+   "chosen_ok": false,
+   "chosen_exact": false,
+   "wall_s": 7.23
+  }
+ ]
+}

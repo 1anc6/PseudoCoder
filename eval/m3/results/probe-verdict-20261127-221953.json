@@ -1,0 +1,768 @@
+{
+ "labels": {
+  "exact": 21,
+  "near": 25,
+  "severe": 4,
+  "n": 32,
+  "confusion": {
+   "too_slow->wrong": 3,
+   "partly_right->too_slow": 3,
+   "wrong->too_slow": 2,
+   "wrong->partly_right": 1,
+   "too_slow->partly_right": 1,
+   "too_slow->works": 1
+  },
+  "rows": [
+   {
+    "id": "p01-longest-unique-substring",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're checking every substring, which is too slow for the given limits. Checking every substring would take O(n^3) time, which is much slower than the O(n) complexity we're aiming for.",
+    "wall_s": 2.73
+   },
+   {
+    "id": "p02-pair-sum-sorted",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You'll be checking every pair of numbers, which is much slower than it needs to be. For example, if n is 1000000, you'll be checking 1,000,000,000 pairs, which is way too many.",
+    "wall_s": 3.03
+   },
+   {
+    "id": "p03-subarray-sum-k",
+    "gold": "partly_right",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Your approach is too slow because it calculates the running sum for each start index, which leads to a time complexity of O(n^2). This exceeds the limits of the problem.",
+    "wall_s": 2.48
+   },
+   {
+    "id": "p04-kth-largest-stream",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You'll be sorting the entire array after every insertion, which is too slow for the given limits. Imagine having to sort the entire array 1,000,000 times!",
+    "wall_s": 2.43
+   },
+   {
+    "id": "p05-balanced-brackets",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're comparing counts, but you don't know which opening bracket each closing bracket matches. You need to keep track of the order in which brackets are opened and closed.",
+    "wall_s": 2.26
+   },
+   {
+    "id": "p06-grid-shortest-path",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You'll run into memory limits and time limits because you're trying every path, which is too many. For example, if you're at the top-left cell and you try to move right, then down, then right again, you'll be exploring the same path multiple times.",
+    "wall_s": 3.33
+   },
+   {
+    "id": "p07-stairs-123",
+    "gold": "partly_right",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Your function calls itself too many times, which is slow for large inputs like n = 1000000. You need to find a way to reuse the results of smaller subproblems.",
+    "wall_s": 2.49
+   },
+   {
+    "id": "p08-linked-list-cycle",
+    "gold": "wrong",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Your approach will use O(n) extra memory to store the visited pointers, which is not allowed. This will also lead to a time complexity of O(n^2) because you need to check every pointer against the array, which will be too slow for the given limits.",
+    "wall_s": 3.2
+   },
+   {
+    "id": "p09-max-non-overlapping",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You'll have to try an enormous number of subsets, which will take too long even for small inputs. For example, with just 10 intervals, there are over a billion subsets to try.",
+    "wall_s": 2.55
+   },
+   {
+    "id": "p10-ship-capacity",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow.",
+    "wall_s": 3.35
+   },
+   {
+    "id": "p11-pair-sum-unsorted",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You're sorting the numbers, which takes a lot of time, and then checking all pairs with two nested loops, which takes even more time. This will not finish within the given limits.",
+    "wall_s": 2.56
+   },
+   {
+    "id": "p12-count-distinct",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You're scanning each number against all earlier ones, which takes a lot of time for large inputs. This approach would take too long to finish within the given limits.",
+    "wall_s": 2.31
+   },
+   {
+    "id": "p13-count-less-than",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You're scanning the whole array for each query, which takes too long for the given limits. For example, if you have 1 million numbers and 100,000 queries, you'll do 100,000 * 1,000,000 operations, which is much more than the allowed time.",
+    "wall_s": 3.53
+   },
+   {
+    "id": "p14-days-until-warmer",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Looking forward for each day will take too long for large inputs, and it's not necessary because once a warmer day is found, all earlier days get their answer immediately.",
+    "wall_s": 2.36
+   },
+   {
+    "id": "p15-window-maximum",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You're scanning each block k times, which is too slow for large inputs. For example, if n = 1000000 and k = 1000, you'd be doing 1000000 * 1000 operations, which is much more than the allowed time.",
+    "wall_s": 3.25
+   },
+   {
+    "id": "p16-merge-sorted-lists",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're creating a new list with malloc, which is not allowed. You need to relink the existing nodes without copying data.",
+    "wall_s": 2.05
+   },
+   {
+    "id": "p17-count-inversions",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Your solution will check every pair, which is too slow for large inputs. For example, with 100000 numbers, it would check over 5 trillion pairs, which is not feasible within the time limit.",
+    "wall_s": 2.62
+   },
+   {
+    "id": "p18-n-queens",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're trying every possible placement of queens, but that's not necessary. The problem is about placing queens so that none attack each other, not about placing any queens at all.",
+    "wall_s": 2.35
+   },
+   {
+    "id": "p19-edit-distance",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You'll run out of memory and time because you're trying to consider all possible sequences of edits, which is too many. You need to find a way to only consider the necessary steps.",
+    "wall_s": 2.51
+   },
+   {
+    "id": "p20-knapsack",
+    "gold": "wrong",
+    "got": "partly_right",
+    "answers": {
+     "verdict": "partly_right"
+    },
+    "feedback": "Part of your idea is right, but it falls short.",
+    "wall_s": 2.96
+   },
+   {
+    "id": "p21-count-islands",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're counting the cells that have no land neighbour, but you should be counting the groups of connected land cells. This approach will give you the total number of land cells, not the number of islands.",
+    "wall_s": 2.63
+   },
+   {
+    "id": "p22-course-order",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're not considering the prerequisites of each course, so you might put a course that depends on another course before it. This could lead to an order that can't be followed.",
+    "wall_s": 2.4
+   },
+   {
+    "id": "p23-friend-groups",
+    "gold": "too_slow",
+    "got": "partly_right",
+    "answers": {
+     "verdict": "partly_right"
+    },
+    "feedback": "Part of your idea is right, but it falls short.",
+    "wall_s": 2.78
+   },
+   {
+    "id": "p24-road-times",
+    "gold": "wrong",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Your approach will take too long for large inputs because it visits every city before moving on to the next one, whereas the problem requires a more efficient solution. For example, if city 1 is connected to many other cities, your approach will count all those roads before even considering the next closest city.",
+    "wall_s": 3.44
+   },
+   {
+    "id": "p25-connect-towns",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet.",
+    "wall_s": 4.05
+   },
+   {
+    "id": "p26-single-number",
+    "gold": "partly_right",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Sorting the values would take too long, and you'd use too much extra memory, which is not allowed. You can find the single value in one pass through the list.",
+    "wall_s": 2.38
+   },
+   {
+    "id": "p27-balanced-tree",
+    "gold": "too_slow",
+    "got": "works",
+    "answers": {
+     "verdict": "works"
+    },
+    "feedback": "Your idea works. Your approach correctly calculates the height of each subtree and checks if the difference is within 1, which is the key to determining if the tree is height-balanced. This will give the correct answer for the given limits.",
+    "wall_s": 2.71
+   },
+   {
+    "id": "p28-pattern-occurrences",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You're comparing the pattern at every position of the text, which is very slow for large inputs. For example, if the pattern is 1000000 characters long, you'll be doing 1000000^2 comparisons, which is much too slow.",
+    "wall_s": 3.13
+   },
+   {
+    "id": "p29-city-distances",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're trying to solve each query individually, but this problem has many queries, and your approach will be too slow. Imagine you have to answer 100,000 queries, and each one takes a long time to compute.",
+    "wall_s": 2.8
+   },
+   {
+    "id": "p30-prime-queries",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow. You're checking every number up to x, which takes too long for the given limits. For example, if you're checking x = 10000000, you're doing 9999999 divisions.",
+    "wall_s": 2.65
+   },
+   {
+    "id": "p31-subsidised-roads",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "verdict": "wrong"
+    },
+    "feedback": "Your idea does not work yet. You're using Dijkstra's algorithm, which is not suitable for this problem because it can't handle negative cycles. If there's a negative cycle, Dijkstra's algorithm will keep improving distances even after it has already found the shortest path, leading to incorrect results.",
+    "wall_s": 3.17
+   },
+   {
+    "id": "p32-range-sum-updates",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "verdict": "too_slow"
+    },
+    "feedback": "Your idea gives correct answers but is too slow.",
+    "wall_s": 3.37
+   }
+  ]
+ },
+ "split": {
+  "exact": 6,
+  "near": 6,
+  "severe": 26,
+  "n": 32,
+  "confusion": {
+   "too_slow->wrong": 16,
+   "partly_right->wrong": 3,
+   "wrong->works": 4,
+   "too_slow->works": 3
+  },
+  "rows": [
+   {
+    "id": "p01-longest-unique-substring",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach checks every substring, which is too slow for the largest input. For example, if s is 100000 characters long, you'd be checking 100000^3 substrings, which is too many.",
+    "wall_s": 3.73
+   },
+   {
+    "id": "p02-pair-sum-sorted",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your idea would take too long, even on a computer with unlimited speed, because it checks every pair of numbers, which is n^2. This is much slower than the O(n) solution that the problem aims for.",
+    "wall_s": 3.54
+   },
+   {
+    "id": "p03-subarray-sum-k",
+    "gold": "partly_right",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach would take too long for the largest inputs, because it calculates the sum for each subarray, which is not necessary.",
+    "wall_s": 2.72
+   },
+   {
+    "id": "p04-kth-largest-stream",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Sorting the entire array after every insertion is too slow, even for a small number of elements. For example, after the 1000th insertion, you'd have to sort 1000 numbers, which is too much work.",
+    "wall_s": 3.63
+   },
+   {
+    "id": "p05-balanced-brackets",
+    "gold": "wrong",
+    "got": "works",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea works. Your idea works because it correctly checks the order and matching of brackets, but it doesn't use the key observation that the next item to handle is always the most recent unfinished one.",
+    "wall_s": 3.15
+   },
+   {
+    "id": "p06-grid-shortest-path",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach would explore too many paths, leading to a time limit exceeded. For example, if the maze has a long horizontal wall, your function would try every path that goes over it, which is unnecessary.",
+    "wall_s": 3.4
+   },
+   {
+    "id": "p07-stairs-123",
+    "gold": "partly_right",
+    "got": "wrong",
+    "answers": {
+     "right_answers": "no",
+     "breaks_rule": "no",
+     "fits_time": "no",
+     "key_idea": "no"
+    },
+    "feedback": "Your idea does not work yet. You're counting the same ways multiple times, for example, a way to reach the 4th step is counted three times, once for each of the three steps before it.",
+    "wall_s": 3.31
+   },
+   {
+    "id": "p08-linked-list-cycle",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach uses O(n) extra memory, which exceeds the allowed limit. For example, if the list has 1000000 nodes, you would need an array of 1000000 pointers, which is too much memory.",
+    "wall_s": 3.6
+   },
+   {
+    "id": "p09-max-non-overlapping",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": "no",
+     "breaks_rule": "no",
+     "fits_time": "no",
+     "key_idea": "no"
+    },
+    "feedback": "Your idea does not work yet. Trying every subset is too slow, even with unlimited speed, because there are 2^n subsets and checking each one takes time. For example, with just 10 intervals, there are 1024 subsets to try.",
+    "wall_s": 3.58
+   },
+   {
+    "id": "p10-ship-capacity",
+    "gold": "too_slow",
+    "got": "works",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea works. Your idea works because it tries all possible capacities in order, so it will eventually find the minimum one. However, it's not the most efficient way to solve this problem, as it doesn't take advantage of the fact that the answer range is relatively small.",
+    "wall_s": 3.8
+   },
+   {
+    "id": "p11-pair-sum-unsorted",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach would take too long for the largest inputs, because it has to compare every pair of numbers, which is n^2 steps. This is much slower than the O(n) expected time we're aiming for.",
+    "wall_s": 3.53
+   },
+   {
+    "id": "p12-count-distinct",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet.",
+    "wall_s": 3.99
+   },
+   {
+    "id": "p13-count-less-than",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Scanning the whole array for each query is too slow, even for a computer with unlimited speed. For example, if n is 1000000, scanning the whole array for each of 100000 queries would take 100000 times the time it takes to scan the whole array once.",
+    "wall_s": 4.02
+   },
+   {
+    "id": "p14-days-until-warmer",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach looks at each day individually, but the problem asks for the number of days to wait until a warmer day for each day, which means you need to consider all days at once. This will lead to a time complexity of O(n^2), which is too slow for the largest input.",
+    "wall_s": 4.14
+   },
+   {
+    "id": "p15-window-maximum",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach scans each block from scratch, which is slow for large inputs. For example, if the input is a million elements, you'd be scanning each block a million times, which is not feasible.",
+    "wall_s": 3.38
+   },
+   {
+    "id": "p16-merge-sorted-lists",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. You're using too much memory and time, and you're not using the key observation about relinking nodes.",
+    "wall_s": 2.58
+   },
+   {
+    "id": "p17-count-inversions",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet.",
+    "wall_s": 3.54
+   },
+   {
+    "id": "p18-n-queens",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your idea tries every possible placement, but this leads to many dead branches, especially for larger boards. For example, if you place a queen in the top left corner, you can't place another queen in the top right corner, but your idea will still try all combinations.",
+    "wall_s": 3.89
+   },
+   {
+    "id": "p19-edit-distance",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach would take too long, even on a computer with unlimited speed, because it tries every possible sequence of edits, which is too many.",
+    "wall_s": 2.84
+   },
+   {
+    "id": "p20-knapsack",
+    "gold": "wrong",
+    "got": "works",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea works.",
+    "wall_s": 3.55
+   },
+   {
+    "id": "p21-count-islands",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach counts islands, but it counts each one multiple times, because it counts the cells in each island separately. This means it will print too many islands.",
+    "wall_s": 2.97
+   },
+   {
+    "id": "p22-course-order",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your idea doesn't use the fact that a task with no unfinished prerequisites can go next, which is crucial for this problem. For example, if course A must be taken before course B, and course B must be taken before course C, your idea would put course C first, but it can't be taken until A and B are done.",
+    "wall_s": 4.41
+   },
+   {
+    "id": "p23-friend-groups",
+    "gold": "too_slow",
+    "got": "too_slow",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea gives correct answers but is too slow. Your approach would relabel every member on every merge, which would take too long for the largest inputs. For example, if there are 100000 people and 200000 merges, you'd be doing 20 billion operations, which is far beyond the time limit.",
+    "wall_s": 3.86
+   },
+   {
+    "id": "p24-road-times",
+    "gold": "wrong",
+    "got": "works",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea works.",
+    "wall_s": 4.97
+   },
+   {
+    "id": "p25-connect-towns",
+    "gold": "wrong",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet.",
+    "wall_s": 4.01
+   },
+   {
+    "id": "p26-single-number",
+    "gold": "partly_right",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach would take O(n log n) time due to sorting, which exceeds the target time complexity. For example, if the input is a list of numbers in ascending order, your approach would still take a long time to find the odd one out.",
+    "wall_s": 3.95
+   },
+   {
+    "id": "p27-balanced-tree",
+    "gold": "too_slow",
+    "got": "works",
+    "answers": {
+     "right_answers": "yes",
+     "breaks_rule": "no",
+     "fits_time": "yes",
+     "key_idea": "no"
+    },
+    "feedback": "Your idea works. Your approach works because it visits each node only once, and it correctly compares the heights of the subtrees. However, it's not the most efficient way to solve this problem, as it visits each node twice: once for the left subtree and once for the right subtree.",
+    "wall_s": 4.23
+   },
+   {
+    "id": "p28-pattern-occurrences",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach compares the pattern at every position of the text, which leads to a time complexity of O(n*m), exceeding the target of O(n + m).",
+    "wall_s": 3.34
+   },
+   {
+    "id": "p29-city-distances",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your idea doesn't fit the time limit because for each query, you're doing a full search from a to b, which takes too long for the largest inputs. For example, if there are 400 cities, a full search would take 400^2 steps just to check all possible paths, and then you'd have to do that for each query.",
+    "wall_s": 4.68
+   },
+   {
+    "id": "p30-prime-queries",
+    "gold": "too_slow",
+    "got": "wrong",
+    "answers": {
+     "right_answers": false,
+     "breaks_rule": false,
+     "fits_time": false,
+     "key_idea": false
+    },
+    "feedback": "Your idea does not work yet. Your approach tries every possible divisor, which is too slow. For example, for x = 10000000, you'd try dividing by every number up to 9999999, which is way too many steps.",
+    "wall_s": 3.54
+   },
+   {
+    "id": "p31-subsidised-roads",
+    "gold": "wrong",
+    "got": "works",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea works. Your approach will find the shortest path from city 1 to city n, but it won't detect negative cycles. Consider what happens when you have a cycle with a negative total cost.",
+    "wall_s": 3.41
+   },
+   {
+    "id": "p32-range-sum-updates",
+    "gold": "too_slow",
+    "got": "works",
+    "answers": {
+     "right_answers": true,
+     "breaks_rule": false,
+     "fits_time": true,
+     "key_idea": false
+    },
+    "feedback": "Your idea works. Your approach would work, but it's not the most efficient way to solve this problem. Rebuilding the prefix sums after every update would be too slow for large inputs.",
+    "wall_s": 3.37
+   }
+  ]
+ }
+}

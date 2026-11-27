@@ -1,0 +1,12 @@
+{
+  "started": "20261127-213533",
+  "model": "llama3.1:8b",
+  "kb_version": "1.1.0",
+  "checker": true,
+  "max_retries": 2,
+  "n_examples": 2,
+  "problems": [
+    "p01-longest-unique-substring",
+    "p02-pair-sum-sorted"
+  ]
+}

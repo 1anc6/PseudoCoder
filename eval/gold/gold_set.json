@@ -1,0 +1,487 @@
+{
+  "version": "1.1.0",
+  "updated": "2026-11-27",
+  "note": "p01-p10 reuse the M1 benchmark statements. One problem per knowledge-base pattern. Hints follow the level rules in ARCHITECTURE.md section 4 and are checked by backend/kb/validate.py.",
+  "problems": [
+    {
+      "id": "p01-longest-unique-substring",
+      "pattern": "sliding-window",
+      "alt_patterns": ["two-pointers"],
+      "statement": "Given a string s of lowercase English letters (1 <= |s| <= 100000), print the length of the longest substring that contains no repeated character.",
+      "attempt": "I was going to check every substring and test whether it has duplicates.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "There are about n squared over 2 substrings and each is checked again, far too slow for n = 100000."},
+      "c_note": "With only 26 lowercase letters, a plain int array indexed by the letter minus 'a' replaces a hash set.",
+      "hints": {
+        "l1": "You need only the length, not the substring itself. Notice the string can hold 100000 characters but only 26 different letters. What happens to a candidate stretch the moment one of its letters repeats?",
+        "l2": "Key observation: when a letter repeats, the start of a valid stretch only ever needs to move forward, never back, so each position is entered and left once. Aim for O(n).",
+        "l3": "Technique: sliding window. It fits because the stretch you are checking can grow on the right and shrink on the left, and neither edge ever moves backwards. C note: with only 26 lowercase letters, a plain int array indexed by the letter minus 'a' replaces a hash set.",
+        "l4": "1. Grow the current stretch one letter at a time from the right. 2. When the new letter already appears inside it, move the left edge just past the earlier copy. 3. Track the longest stretch seen."
+      }
+    },
+    {
+      "id": "p02-pair-sum-sorted",
+      "pattern": "two-pointers",
+      "alt_patterns": ["binary-search"],
+      "statement": "You are given n integers sorted in non-decreasing order (2 <= n <= 1000000, values fit in int) and a target T. Print YES if two different positions i < j have a[i] + a[j] = T, otherwise print NO. Memory is tight, so avoid extra arrays.",
+      "attempt": "Two nested loops over all pairs.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "For n = 1000000 that is about 5 * 10^11 pairs."},
+      "c_note": "Two int indices are all the extra state required, so no malloc and no extra array.",
+      "hints": {
+        "l1": "You only need YES or NO. Notice two things: the numbers are already in order, and you may not use extra arrays. If you add the smallest and the largest value, what does the result tell you?",
+        "l2": "Key observation: in ordered data, if a sum is too small the smaller number must grow, and if it is too large the larger number must shrink, so each comparison rules one value out for good. Aim for O(n) time and O(1) extra memory.",
+        "l3": "Technique: two pointers, one starting at each end. It fits because the order tells you which side to move after every comparison, so no pair is checked twice. C note: two int indices are all the extra state you need, and adding the two values in long long avoids overflow near INT_MAX.",
+        "l4": "1. Start one index at the first value and one at the last. 2. Compare their sum with T and move the index that can bring the sum closer. 3. Stop when the sum equals T or the indices meet."
+      }
+    },
+    {
+      "id": "p03-subarray-sum-k",
+      "pattern": "prefix-sum",
+      "alt_patterns": ["hashing"],
+      "statement": "Given n integers (1 <= n <= 100000, each between -10000 and 10000) and an integer k, count the number of contiguous subarrays whose sum equals k.",
+      "attempt": "For each start index I extend to the right with a running sum; that is O(n^2) and too slow.",
+      "attempt_verdict": {"verdict": "partly_right", "why": "The running sum is the right idea, but restarting it at every start index makes the method O(n^2)."},
+      "c_note": "C has no built-in hash map, so you must build one, for example open addressing over arrays of keys and counts. Use long long for the running sum to be safe.",
+      "hints": {
+        "l1": "You must count subarrays, not find one. Notice the values can be negative, so a longer subarray can have a smaller sum. Why does that break the idea of growing and shrinking a range until its sum is right?",
+        "l2": "Key observation: the sum of a subarray is the running total at its end minus the running total just before its start, so you need to know how many earlier running totals equal the current total minus k. Aim for O(n).",
+        "l3": "Technique: prefix sums with a hash table that counts earlier totals. It fits because every subarray sum becomes a difference of two totals, and the table answers how many earlier totals have a given value in expected constant time. C note: C has no hash map, so build one with open addressing over arrays of keys and counts, and keep the running total in long long.",
+        "l4": "1. Keep a running total as you read the values, starting from zero. 2. At each position, use a table of earlier totals to count the subarrays that end here with sum k. 3. Add the current total to the table and continue."
+      }
+    },
+    {
+      "id": "p04-kth-largest-stream",
+      "pattern": "heap",
+      "alt_patterns": [],
+      "statement": "Numbers arrive one per line (up to 1000000 of them). After each number, print the k-th largest number seen so far, or -1 until k numbers have arrived. 1 <= k <= 1000.",
+      "attempt": "Keep all numbers in an array and sort it after every insertion.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "Sorting up to a million numbers after every insertion is far too slow."},
+      "c_note": "C has no built-in priority queue; a binary heap stored in a plain array of size k works.",
+      "hints": {
+        "l1": "After each new number you must report one value: the k-th largest so far. Notice k is at most 1000 while there can be a million numbers. Which of the numbers you have seen can never be the answer again?",
+        "l2": "Key observation: only the k largest numbers seen so far matter, and the answer is the smallest of those k. Aim for O(n log k).",
+        "l3": "Technique: a min-heap of size k (a priority queue). It fits because you keep exactly the k largest values and can read or replace the smallest of them in O(log k). C note: C has no priority queue, so store the heap in a plain array of size k.",
+        "l4": "1. Keep at most k of the largest values seen so far. 2. When a new number is bigger than the smallest kept value, swap it in. 3. Print the smallest kept value once you have k of them."
+      }
+    },
+    {
+      "id": "p05-balanced-brackets",
+      "pattern": "stack",
+      "alt_patterns": [],
+      "statement": "Given a string of up to 100000 characters, each one of ()[]{}, print YES if every bracket is closed by the same type in the correct order, otherwise print NO.",
+      "attempt": "Count the opening and closing brackets of each type and compare the counts.",
+      "attempt_verdict": {"verdict": "wrong", "why": "Equal counts do not guarantee the right order: ([)] has matching counts but is not balanced."},
+      "c_note": "C has no built-in stack; a char array sized to the input length plus a top index is enough.",
+      "hints": {
+        "l1": "You need YES or NO. Notice that order matters, not just totals: ([)] has matching counts but is wrong. When you meet a closing bracket, which opening bracket must it match?",
+        "l2": "Key observation: each closing bracket must match the most recent opening bracket that is still unmatched. Aim for O(n).",
+        "l3": "Technique: a stack of the opening brackets. It fits because the bracket you must match next is always the most recent unmatched one, which is exactly what a stack gives you. C note: C has no built-in stack; a char array sized to the input length plus a top index is enough.",
+        "l4": "1. Read the string left to right, remembering the unmatched opening brackets. 2. For each closing bracket, check it against the most recent unmatched opening one. 3. At the end, make sure nothing is left unmatched."
+      }
+    },
+    {
+      "id": "p06-grid-shortest-path",
+      "pattern": "bfs",
+      "alt_patterns": ["dijkstra"],
+      "statement": "A maze is an R x C grid (1 <= R, C <= 1000) of '.' (open) and '#' (wall). Moving up, down, left or right costs 1. Print the minimum number of moves from the top-left cell to the bottom-right cell, or -1 if it is unreachable.",
+      "attempt": "I would use recursion to try every path and keep the shortest.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "The number of paths grows exponentially, and cells are revisited many times."},
+      "c_note": "C has no built-in queue; an array of R*C cell indices with head and tail indices is enough because each cell enters at most once. A 1000 x 1000 grid is too big for a local array on the stack, so make it global or malloc it.",
+      "hints": {
+        "l1": "You need only the minimum number of moves, and every move costs exactly 1. Notice the grid can have a million cells: trying every path explodes, but touching each cell once is fine. Is there a way to reach each cell only once and still know its distance?",
+        "l2": "Key observation: if you explore cells in order of their distance from the start, the first time you reach a cell you have found its shortest distance. Aim for O(R x C).",
+        "l3": "Technique: breadth-first search with a queue. It fits because it explores cells in order of distance, so the first visit to the target gives the minimum number of moves. C note: an int array of R*C cell numbers with head and tail indices works as the queue, since each cell enters once, and a 1000 by 1000 grid must be global or malloc'd.",
+        "l4": "1. Start at the top-left cell with distance zero. 2. Repeatedly take the earliest discovered cell and record its open, unvisited neighbours at one more move. 3. Stop when the bottom-right cell is reached, or report -1 when nothing is left."
+      }
+    },
+    {
+      "id": "p07-stairs-123",
+      "pattern": "dp-1d",
+      "alt_patterns": [],
+      "statement": "You climb a staircase of n steps (1 <= n <= 1000000), taking 1, 2 or 3 steps at a time. Print the number of distinct ways to reach the top, modulo 1000000007.",
+      "attempt": "Recursion: ways(n) = ways(n-1) + ways(n-2) + ways(n-3), but it is far too slow.",
+      "attempt_verdict": {"verdict": "partly_right", "why": "The recurrence is correct, but recomputing the same steps again and again makes it exponential."},
+      "c_note": "Reduce modulo 1000000007 after each addition so values stay in range; long long avoids overflow while adding three terms.",
+      "hints": {
+        "l1": "You need a count, and only the final move decides how you arrived. Notice n can be a million, so listing every way is impossible. Just before the final move, where could you have been standing?",
+        "l2": "Key observation: the ways to reach a step are the ways to reach the three steps below it added together, and your recursion computes the same steps again and again. Computing each step once gives O(n).",
+        "l3": "Technique: dynamic programming, built bottom-up from the smallest steps. It fits because every step depends only on the three before it, so each is computed once and reused. C note: reduce modulo 1000000007 after each addition and use long long so adding three values cannot overflow; three rolling variables are enough.",
+        "l4": "1. Write down the counts for the first few steps by hand. 2. Build each next count from the three before it, taking the modulo. 3. Stop at step n and print its count."
+      }
+    },
+    {
+      "id": "p08-linked-list-cycle",
+      "pattern": "fast-slow-pointers",
+      "alt_patterns": [],
+      "statement": "You are given the head pointer of a singly linked list (struct node { int val; struct node *next; }) with up to 1000000 nodes. Decide whether the list contains a cycle, using O(1) extra memory and without modifying the nodes.",
+      "attempt": "Store every visited pointer in an array and check whether I see one again.",
+      "attempt_verdict": {"verdict": "wrong", "why": "It needs O(n) extra memory, which the problem forbids, and searching that array makes it O(n^2)."},
+      "c_note": "Pointers can be compared directly with ==, and NULL marks the end of a list without a cycle; no malloc is needed.",
+      "hints": {
+        "l1": "You need only YES or NO, and you may use just a fixed amount of extra memory, so you cannot remember the nodes you have visited. What happens to someone walking along a list that loops back on itself?",
+        "l2": "Key observation: if two walkers move along the list at different speeds, they must meet when there is a loop, and the faster one reaches the end when there is none. Aim for O(n) time and O(1) memory.",
+        "l3": "Technique: fast and slow pointers (Floyd's cycle detection). It fits because it needs only two pointers and no memory for visited nodes, and the walkers meet exactly when a cycle exists. C note: compare the pointers themselves with ==, and check that the fast pointer and its next node are not NULL before moving it two steps.",
+        "l4": "1. Start two pointers at the head. 2. Each round, move one by one node and the other by two, stopping at the end of the list. 3. Report a cycle if they ever point to the same node."
+      }
+    },
+    {
+      "id": "p09-max-non-overlapping",
+      "pattern": "greedy",
+      "alt_patterns": [],
+      "statement": "Given n intervals [s, e) (1 <= n <= 200000, 0 <= s < e <= 1000000000), choose the maximum number of intervals such that no two chosen intervals overlap. Print that number.",
+      "attempt": "Try every subset of intervals and keep the largest valid one.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "There are 2^n subsets."},
+      "c_note": "Store intervals in an array of structs and sort with qsort and a comparator function on the end field.",
+      "hints": {
+        "l1": "You need only how many intervals you can keep, not which ones. Notice n can be 200000, so trying subsets is impossible. If you had to commit to one interval first, which one would leave the most room for the rest?",
+        "l2": "Key observation: among the intervals that could come first, the one that ends soonest never makes things worse, because it leaves the most room for the others. Aim for O(n log n).",
+        "l3": "Technique: a greedy choice, taking intervals in order of their end times. It fits because choosing the interval that ends first can always be swapped into an optimal answer without making it worse. C note: store the intervals as structs and order them with qsort and a comparator on the end field.",
+        "l4": "1. Order the intervals by when they end. 2. Go through them, keeping each interval that starts no earlier than the last kept one ends. 3. Print how many you kept."
+      }
+    },
+    {
+      "id": "p10-ship-capacity",
+      "pattern": "binary-search-answer",
+      "alt_patterns": [],
+      "statement": "There are n packages with weights w1..wn (1 <= n <= 50000, 1 <= wi <= 500) that must be shipped in the given order within D days (1 <= D <= n). Each day the ship carries a contiguous group of packages whose total weight does not exceed its capacity. Print the minimum capacity that ships everything within D days.",
+      "attempt": "Try capacity = max weight, then max + 1, and so on, simulating each one.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "There can be up to about 25,000,000 candidate capacities, each simulated in O(n)."},
+      "c_note": "The answer lies between the largest weight and the total weight (at most 25,000,000), which fits in an int.",
+      "hints": {
+        "l1": "You need the smallest capacity that works. Notice the capacity can never be below the heaviest package or above the total weight. If a capacity works, what can you say about a bigger one?",
+        "l2": "Key observation: if a capacity works, every larger one also works, and checking one capacity is a single greedy pass over the packages. Aim for O(n log(sum of weights)).",
+        "l3": "Technique: binary search on the answer, with a greedy check for each candidate. It fits because 'this capacity works' turns true once and then stays true, so you can halve the range of capacities at each step. C note: the answer lies between the largest weight and the total weight, at most 25,000,000, which fits in an int.",
+        "l4": "1. Set the range from the heaviest package to the total weight. 2. For a candidate in the middle, fill each day greedily and count the days needed. 3. Keep the half of the range that must contain the smallest working capacity."
+      }
+    },
+    {
+      "id": "p11-pair-sum-unsorted",
+      "pattern": "hashing",
+      "alt_patterns": ["sorting", "two-pointers"],
+      "statement": "You are given n integers (2 <= n <= 100000, each between -1000000000 and 1000000000) in no particular order, and a target T. Print YES if two different positions i < j have a[i] + a[j] = T, otherwise print NO.",
+      "attempt": "Sort the numbers and then check all pairs with two nested loops.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "Ordering the numbers helps, but the nested loops still check about 5 * 10^9 pairs."},
+      "c_note": "C has no hash map; open addressing with arrays of keys and an occupied flag works. T minus a value can exceed the int range, so compute it in long long.",
+      "hints": {
+        "l1": "You only need YES or NO. Notice the numbers are in no particular order and n can be 100000. For each number x, which single value would complete a pair with it?",
+        "l2": "Key observation: for each number x you only need to know whether T minus x appeared earlier. If you can answer that in about constant time, one pass is enough. Aim for O(n) expected.",
+        "l3": "Technique: a hash table of the values seen so far. It fits because each new value needs one lookup, whether T minus it has been seen, which a hash table answers in expected constant time. C note: C has no hash map, so build one with open addressing; cast keys to an unsigned type before hashing so negative values work, and compute T minus x in long long.",
+        "l4": "1. Go through the numbers once. 2. For each one, look up whether the value that would complete the pair is already stored. 3. Store the number and continue, answering YES at the first match."
+      }
+    },
+    {
+      "id": "p12-count-distinct",
+      "pattern": "sorting",
+      "alt_patterns": ["hashing"],
+      "statement": "Given n integers (1 <= n <= 200000, each between -1000000000 and 1000000000), print how many distinct values there are.",
+      "attempt": "For each number, scan all earlier numbers to see whether it appeared before.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "That is about 2 * 10^10 comparisons for n = 200000."},
+      "c_note": "Use qsort with a comparator that returns the sign of the comparison; subtracting two ints of size up to 10^9 overflows.",
+      "hints": {
+        "l1": "You need one count: how many different values appear. Notice n can be 200000, so comparing every number with every earlier one is about 2 * 10^10 checks. If equal numbers were standing next to each other, how would you count them?",
+        "l2": "Key observation: once the values are in increasing order, each new distinct value starts exactly where a number differs from the one before it. Aim for O(n log n).",
+        "l3": "Technique: sorting, then one scan. It fits because sorting puts equal values side by side, so counting distinct values becomes counting the places where neighbours differ. C note: qsort needs a comparator; return the sign of the comparison instead of subtracting, because subtracting two values of size up to 10^9 can overflow int.",
+        "l4": "1. Put the values in increasing order. 2. Walk through them once, comparing each with the one before it. 3. Count the first value plus every change."
+      }
+    },
+    {
+      "id": "p13-count-less-than",
+      "pattern": "binary-search",
+      "alt_patterns": [],
+      "statement": "You are given n integers in increasing order (1 <= n <= 1000000) and then q queries (1 <= q <= 100000). For each query x, print how many of the n integers are less than x.",
+      "attempt": "For each query, scan the whole array and count.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "q times n is up to 10^11 steps."},
+      "c_note": "bsearch returns any match, not the first position, so a hand-written loop is needed to count the smaller elements.",
+      "hints": {
+        "l1": "For each query you need a count, not the elements themselves. Notice the array is already in increasing order and there are up to 100000 queries. In an ordered array, where do the elements smaller than x sit?",
+        "l2": "Key observation: the elements smaller than x form one block at the start, so the answer is the position where x would be inserted, and in ordered data each comparison with a middle element halves where that position can be. Aim for O(log n) per query.",
+        "l3": "Technique: binary search for the first element that is not smaller than x (a lower bound). It fits because the array is ordered, so each comparison discards half of the remaining positions. C note: bsearch in stdlib.h returns any match, not the first position, so write your own loop and compute the middle as low plus half the distance to high.",
+        "l4": "1. Keep a range of positions that must contain the first element not smaller than x. 2. Compare x with the middle element and keep the half that can still contain that position. 3. When the range is one position, that position is the count."
+      }
+    },
+    {
+      "id": "p14-days-until-warmer",
+      "pattern": "monotonic-stack",
+      "alt_patterns": [],
+      "statement": "You are given the temperatures of n days (1 <= n <= 1000000). For each day, print how many days you have to wait until a strictly warmer day, or 0 if there is none.",
+      "attempt": "For each day, look forward until I find a warmer day.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "When temperatures keep falling, each day scans almost to the end, which is O(n^2)."},
+      "c_note": "Keep indices in an int array used as a stack; a million ints is 4 MB, so make it global.",
+      "hints": {
+        "l1": "For each day you need a distance to the next warmer day. Notice n can be a million, so looking ahead from every day can take about n squared steps when temperatures keep falling. When a warm day arrives, which earlier days does it answer at once?",
+        "l2": "Key observation: a warmer day answers every colder earlier day that is still waiting, and the days still waiting are always in decreasing order of temperature. Each day starts waiting once and stops once, so aim for O(n).",
+        "l3": "Technique: a monotonic stack holding the indices of days still waiting for a warmer day. It fits because the waiting days stay in decreasing order of temperature, so a new day only has to look at the most recent ones. C note: keep the indices in an int array used as a stack, and fill the answer array with 0 first for days that never find a warmer one.",
+        "l4": "1. Go through the days in order, keeping the days still waiting. 2. While today is warmer than the most recent waiting day, record today's distance for that day and drop it. 3. Add today to the waiting days."
+      }
+    },
+    {
+      "id": "p15-window-maximum",
+      "pattern": "monotonic-deque",
+      "alt_patterns": ["heap"],
+      "statement": "You are given n integers (1 <= n <= 1000000) and k (1 <= k <= n). Print the maximum of every contiguous block of k elements, from left to right.",
+      "attempt": "For each block, scan its k elements for the maximum.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "n times k can be about 2.5 * 10^11 when k is around n / 2."},
+      "c_note": "C has no deque; an int array of size n with head and tail indices is enough, and storing indices shows when a candidate has left the block.",
+      "hints": {
+        "l1": "You need n - k + 1 maximums, one per block. Notice consecutive blocks share all but one element. When a big number enters a block, which smaller numbers already in it can never be the maximum again?",
+        "l2": "Key observation: a number that is older and smaller than a newer number can never again be a block maximum, so the useful candidates form a decreasing sequence; each element joins and leaves that sequence once, giving O(n).",
+        "l3": "Technique: a monotonic deque of indices. It fits because beaten candidates leave from the back, expired ones leave from the front, and the front always holds the current maximum. C note: C has no deque; an int array of size n with head and tail indices works, and storing indices lets you see when a candidate has left the block.",
+        "l4": "1. Keep candidate positions whose values decrease from oldest to newest. 2. For each new element, drop the candidates it beats and the oldest one if it has left the block. 3. Once the first block is complete, report the oldest candidate's value for each block."
+      }
+    },
+    {
+      "id": "p16-merge-sorted-lists",
+      "pattern": "linked-list-rewiring",
+      "alt_patterns": [],
+      "statement": "You are given the heads of two singly linked lists (struct node { int val; struct node *next; }), each sorted in increasing order, with up to 1000000 nodes in total. Merge them into one sorted list by relinking the existing nodes, without allocating new nodes, and return its head.",
+      "attempt": "Copy all values into an array, sort it, and build a new list with malloc.",
+      "attempt_verdict": {"verdict": "wrong", "why": "It allocates new nodes, which the problem forbids, and it ignores that both lists are already in order."},
+      "c_note": "A local struct node works as the dummy head; always save a next pointer before overwriting it.",
+      "hints": {
+        "l1": "You must produce one ordered list from two ordered lists, using only the nodes you already have. Notice both lists are already in order. At any moment, which node must come next in the result?",
+        "l2": "Key observation: the next node is always the smaller of the two current front nodes, so the result can be built by repeatedly moving one node to its end; a placeholder node in front of the result avoids treating the first node specially. Aim for O(n) time and O(1) extra memory.",
+        "l3": "Technique: pointer rewiring with a dummy head node. It fits because relinking the existing nodes merges the lists without allocation, and the dummy node means the first node needs no special case. C note: a local struct node can be the dummy head, so it needs no malloc; save a node's next pointer before you change it.",
+        "l4": "1. Set up a dummy start and a pointer to the end of the result. 2. Repeatedly detach the smaller front node of the two lists and attach it at the end. 3. Attach whatever remains of the other list and return the node after the dummy."
+      }
+    },
+    {
+      "id": "p17-count-inversions",
+      "pattern": "recursion-divide-conquer",
+      "alt_patterns": [],
+      "statement": "Given n integers (1 <= n <= 100000), count the pairs of positions i < j with a[i] > a[j].",
+      "attempt": "Two nested loops that check each pair.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "That is about 5 * 10^9 pairs for n = 100000."},
+      "c_note": "Allocate the temporary buffer once; the answer needs long long because it can reach about 5 * 10^9.",
+      "hints": {
+        "l1": "You need one count of out-of-order pairs. Notice n can be 100000, so checking every pair is about 5 billion comparisons. If you split the array into a left half and a right half, which pairs are still left to count once each half is handled?",
+        "l2": "Key observation: the pairs lie inside the left half, inside the right half, or across the middle; if both halves are in increasing order, the crossing pairs can be counted in one linear pass while combining them. Aim for O(n log n).",
+        "l3": "Technique: divide and conquer in the style of merge sort. It fits because each level counts the crossing pairs in linear time while combining two ordered halves, and there are log n levels. C note: allocate one temporary buffer with malloc and pass it down, and use long long for the count, which can reach about 5 billion.",
+        "l4": "1. Split the range in half and count each half the same way, leaving each half in order. 2. While combining the halves, each time an element from the right half goes first, add how many left-half elements remain. 3. Return the total."
+      }
+    },
+    {
+      "id": "p18-n-queens",
+      "pattern": "backtracking",
+      "alt_patterns": [],
+      "statement": "Count the ways to place n queens on an n x n chessboard (1 <= n <= 12) so that no two queens attack each other.",
+      "attempt": "Try every way to choose n squares out of n*n and check each one.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "For n = 12 there are about 10^17 ways to choose 12 squares out of 144."},
+      "c_note": "Three arrays mark used columns and the two diagonal directions; index the second diagonal by row minus column plus n - 1 so it never goes negative.",
+      "hints": {
+        "l1": "You need a count of valid placements. Notice each row must hold exactly one queen. If you place queens row by row, when can you tell that a partial placement is already hopeless?",
+        "l2": "Key observation: placing one queen per row and rejecting a square as soon as it is attacked removes almost all placements early, so only partial placements that are still valid are extended. The work is still exponential but fine for n up to 12.",
+        "l3": "Technique: backtracking over the rows, skipping attacked squares. It fits because you build the placement one row at a time and undo the last queen whenever a row has no safe square. C note: mark used columns and both diagonals in three small arrays, indexing one diagonal by row plus column and the other by row minus column plus n - 1, and clear the marks when you undo.",
+        "l4": "1. Put a queen in the first row in each safe column in turn. 2. For each choice, move to the next row and repeat, removing the queen when you come back. 3. Count every time all n rows are filled."
+      }
+    },
+    {
+      "id": "p19-edit-distance",
+      "pattern": "dp-2d",
+      "alt_patterns": [],
+      "statement": "Given two strings a and b of lowercase letters (each of length at most 5000), print the minimum number of single-character insertions, deletions and replacements needed to turn a into b.",
+      "attempt": "Try every possible sequence of edits recursively.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "The number of edit sequences grows exponentially with the string lengths."},
+      "c_note": "A full table is about 100 MB; two rows of 5001 ints are enough.",
+      "hints": {
+        "l1": "You need the minimum number of edits. Notice both strings can be 5000 long, so trying edit sequences explodes. Looking only at the last letters of a and b, what are your choices?",
+        "l2": "Key observation: the best cost for the first i letters of a and the first j letters of b comes from a slightly shorter case, with one letter fewer in a, in b, or in both, plus one edit when needed. There are about 5000 x 5000 such cases, so aim for O(n x m).",
+        "l3": "Technique: dynamic programming on two strings, with a table indexed by how many letters of each are used. It fits because each entry is built from three smaller neighbours, so every case is solved once. C note: a full 5001 by 5001 int table is about 100 MB, so keep only two rows, since each row needs only the one before it.",
+        "l4": "1. Fill in the costs of turning each beginning into the empty string and back. 2. Build each entry from its three neighbours with fewer letters, adding one edit where the letters differ or a letter is added or removed. 3. Read the entry for the full lengths of a and b."
+      }
+    },
+    {
+      "id": "p20-knapsack",
+      "pattern": "dp-knapsack",
+      "alt_patterns": [],
+      "statement": "There are n items (1 <= n <= 100), each with a weight (1 <= w <= 100000) and a value (1 <= v <= 1000000000). Choose a set of items with total weight at most W (1 <= W <= 100000) and print the maximum total value. Each item can be used at most once.",
+      "attempt": "Take the items with the best value per unit of weight first, until nothing else fits.",
+      "attempt_verdict": {"verdict": "wrong", "why": "That rule fails when items cannot be split: with W = 10 and items (weight 6, value 7), (5, 5), (5, 5) it takes value 7, but two items of weight 5 give 10."},
+      "c_note": "Totals of up to 100 values of 10^9 need long long, and the one-array version must go through the limits from high to low.",
+      "hints": {
+        "l1": "You need the best total value under a weight limit, and items cannot be split. Notice n is only 100 but W can be 100000. If you knew the best value for every smaller weight limit, how would one more item change things?",
+        "l2": "Key observation: for each weight limit, the best value either ignores the current item or takes it plus the best value for the limit minus its weight. With n times W cases, aim for O(n x W).",
+        "l3": "Technique: 0/1 knapsack dynamic programming over the weight limit. It fits because each item is a take-or-skip choice for every limit, and the best value for each limit is reused. C note: with one array of W + 1 long long values, go through the limits from high to low so each item is used at most once; totals can exceed int, so long long is needed.",
+        "l4": "1. Start with a best value of zero for every limit. 2. For each item, update every limit that can hold it, going from high limits to low. 3. Print the best value for limit W."
+      }
+    },
+    {
+      "id": "p21-count-islands",
+      "pattern": "dfs",
+      "alt_patterns": ["bfs", "union-find"],
+      "statement": "A map is an R x C grid (1 <= R, C <= 1000) of '1' (land) and '0' (water). Count the islands: groups of land cells connected up, down, left or right.",
+      "attempt": "For every land cell, check its four neighbours and count the cells that have no land neighbour.",
+      "attempt_verdict": {"verdict": "wrong", "why": "That only counts one-cell islands; cells of a larger island have land neighbours but still form one island."},
+      "c_note": "Recursion can go a million cells deep, which overflows the default stack; an explicit stack array avoids that.",
+      "hints": {
+        "l1": "You need the number of separate land groups. Notice the grid can have a million cells, and an island can wind around in any shape. If you stand on one land cell, how would you find every cell of the same island?",
+        "l2": "Key observation: exploring everything connected to a land cell and marking it handles a whole island at once, so every exploration you start from an unvisited land cell is a new island. Aim for O(R x C).",
+        "l3": "Technique: depth-first search (a flood fill) from each unvisited land cell. It fits because one search marks a whole island, so counting the searches you start counts the islands. C note: recursion on a 1000 by 1000 grid can overflow the call stack, so use an explicit stack array, and keep the grid and visited marks global.",
+        "l4": "1. Scan the grid for a land cell you have not visited. 2. From it, visit and mark every land cell reachable through up, down, left and right moves. 3. Count each start, and keep scanning until the grid is done."
+      }
+    },
+    {
+      "id": "p22-course-order",
+      "pattern": "topological-sort",
+      "alt_patterns": ["dfs"],
+      "statement": "There are n courses (1 <= n <= 100000) and m rules (0 <= m <= 200000), each saying course a must be taken before course b. Print an order in which all courses can be taken, or IMPOSSIBLE if none exists.",
+      "attempt": "Order the courses by how many rules mention them.",
+      "attempt_verdict": {"verdict": "wrong", "why": "Counts ignore which course depends on which; a chain of rules needs a real dependency order."},
+      "c_note": "Flat arrays (head, next, target) give adjacency lists without many small mallocs.",
+      "hints": {
+        "l1": "You need any order that respects every rule, or IMPOSSIBLE. Notice the rules are one-way links between courses. Which courses could you take right at the start?",
+        "l2": "Key observation: a course with no untaken prerequisites can always be taken next, and taking it may free others; if at some point no course is free but some remain, the rules contain a cycle. Aim for O(n + m).",
+        "l3": "Technique: topological sort using counts of unfinished prerequisites (Kahn's method). It fits because it repeatedly takes a free course, updates the courses that depend on it, and notices a cycle when it gets stuck. C note: store the rules in flat arrays (head, next, target) as adjacency lists, and keep the free courses in a plain int array with head and tail indices.",
+        "l4": "1. Count the prerequisites of every course. 2. Repeatedly take a course with none left, add it to the order, and reduce the count of each course that depends on it. 3. If fewer than n courses made it into the order, print IMPOSSIBLE; otherwise print the order."
+      }
+    },
+    {
+      "id": "p23-friend-groups",
+      "pattern": "union-find",
+      "alt_patterns": [],
+      "statement": "There are n people (1 <= n <= 100000) and q operations (1 <= q <= 200000). 'U a b' says a and b become friends, and friendship is transitive. 'Q a b' asks whether a and b are in the same friend group; print YES or NO.",
+      "attempt": "Store each person's group number and, on U, relabel every member of one of the two groups.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "Relabelling an arbitrary group can touch O(n) people per merge, so O(n q) in the worst case."},
+      "c_note": "Two int arrays are enough; an iterative leader search avoids deep recursion.",
+      "hints": {
+        "l1": "You need fast answers to 'same group?' while groups keep merging. Notice there can be 200000 operations. Instead of storing a group number for everyone, could each group be identified by just one of its members?",
+        "l2": "Key observation: if each group has one leader and everyone can find their leader quickly, a merge only links two leaders and a question compares two leaders. Attaching the smaller group under the larger and shortening paths to the leader keeps each operation almost constant time.",
+        "l3": "Technique: union-find (disjoint sets) with union by size and path compression. It fits because merging groups and asking whether two people share a group are exactly its two operations, each nearly O(1). C note: two int arrays, parent and size, are the whole structure; write the leader search as a loop to avoid deep recursion.",
+        "l4": "1. Make every person their own leader with group size 1. 2. For U, find both leaders and attach the smaller group to the larger one. 3. For Q, print YES exactly when both people have the same leader."
+      }
+    },
+    {
+      "id": "p24-road-times",
+      "pattern": "dijkstra",
+      "alt_patterns": [],
+      "statement": "There are n cities (1 <= n <= 100000) and m one-way roads (1 <= m <= 200000), each with a travel time between 1 and 1000000000. Print the minimum travel time from city 1 to every city, or -1 for cities that cannot be reached.",
+      "attempt": "Breadth-first search from city 1, counting roads.",
+      "attempt_verdict": {"verdict": "wrong", "why": "That minimises the number of roads, not the total time, and roads have different times."},
+      "c_note": "Times can reach about 10^14, so use long long, and start at a large value that cannot overflow when a road is added.",
+      "hints": {
+        "l1": "You need the shortest total travel time to every city, and roads have different times. Notice every time is positive. Among the cities you can already reach, which one's travel time can you be sure is final?",
+        "l2": "Key observation: with positive times, the city with the smallest known time that is not yet final cannot be improved by any other route, so it can be finalised and used to improve its neighbours. With a heap to pick the smallest, aim for O((n + m) log n).",
+        "l3": "Technique: Dijkstra's algorithm with a min-heap. It fits because all road times are positive, so the closest unfinished city is final when it comes off the heap. C note: put structs holding a long long time and an int city in the heap, start every time at a large value such as a quarter of LLONG_MAX, and skip heap entries that are out of date.",
+        "l4": "1. Set city 1 to time zero and every other city to infinity. 2. Repeatedly take the unfinished city with the smallest time, finalise it, and try to improve each road out of it. 3. Print each time, or -1 if it stayed infinite."
+      }
+    },
+    {
+      "id": "p25-connect-towns",
+      "pattern": "mst",
+      "alt_patterns": [],
+      "statement": "There are n towns (1 <= n <= 100000) and m possible roads (1 <= m <= 200000), each joining two towns with a building cost (1 <= cost <= 1000000). Print the minimum total cost to connect all towns, or -1 if it is impossible.",
+      "attempt": "Compute the shortest path from town 1 to every town and add up those distances.",
+      "attempt_verdict": {"verdict": "wrong", "why": "Shortest paths minimise each town's distance from town 1, not the total cost of the roads you build."},
+      "c_note": "The total cost can reach about 10^11, so it needs long long, and the road structs can be ordered with qsort by cost.",
+      "hints": {
+        "l1": "You need the cheapest set of roads that links every town. Notice you do not care how far apart towns end up, only the total building cost. Which single road is certainly worth building?",
+        "l2": "Key observation: the cheapest road that joins two towns not yet connected is always safe to build, and a road between towns that are already connected is wasted. Going through the roads by cost makes this O(m log m).",
+        "l3": "Technique: a minimum spanning tree built with Kruskal's algorithm and union-find. It fits because Kruskal takes roads from cheapest to most expensive, and union-find tells you at once whether two towns are already connected. C note: store roads as structs, order them with qsort by cost, and use long long for the total.",
+        "l4": "1. Order the roads from cheapest to most expensive. 2. Build each road that joins two towns not yet connected, merging their groups. 3. If you built n - 1 roads, print the total; otherwise print -1."
+      }
+    },
+    {
+      "id": "p26-single-number",
+      "pattern": "bit-manipulation",
+      "alt_patterns": [],
+      "statement": "You are given n integers (1 <= n <= 1000000, n odd). Every value appears exactly twice except one, which appears once. Print that value, using O(1) extra memory.",
+      "attempt": "Order the values and look for the one without a twin next to it.",
+      "attempt_verdict": {"verdict": "partly_right", "why": "It works, but it takes O(n log n) and rearranges the input, while one pass with a single variable is enough."},
+      "c_note": "^ binds more weakly than ==, so use parentheses; a single int accumulator is all the memory needed.",
+      "hints": {
+        "l1": "You need the one value without a twin, and you may keep only a few variables. Notice every other value appears exactly twice. Is there an operation that makes two equal values cancel each other out?",
+        "l2": "Key observation: if combining a value with itself gives zero, combining with zero changes nothing, and the order of combining does not matter, then all pairs cancel and only the single value remains. Aim for O(n) time and O(1) memory.",
+        "l3": "Technique: XOR all the values (bit manipulation). It fits because x XOR x is 0, x XOR 0 is x, and the order does not matter, so every pair cancels. C note: XOR is the ^ operator; keep the accumulator the same type as the values, and use parentheses when comparing, since ^ binds more weakly than ==.",
+        "l4": "1. Start an accumulator at zero. 2. Combine every value into it with the cancelling operation. 3. Print the accumulator."
+      }
+    },
+    {
+      "id": "p27-balanced-tree",
+      "pattern": "tree-traversal",
+      "alt_patterns": [],
+      "statement": "You are given the root of a binary tree with up to 100000 nodes (struct node { int val; struct node *left, *right; }). Print YES if the tree is height-balanced, meaning that for every node the heights of its two subtrees differ by at most 1, otherwise print NO.",
+      "attempt": "For each node, compute the heights of both subtrees with a separate height function and compare them.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "Recomputing heights at every node is O(n^2) on a long, thin tree."},
+      "c_note": "Check for NULL first; a deep chain can overflow the call stack.",
+      "hints": {
+        "l1": "You need one YES or NO, but the rule must hold at every node. Notice a node's balance depends only on the heights of its two subtrees. If each child could tell its parent its height, how much work would each node need?",
+        "l2": "Key observation: if every node reports its height to its parent, or a special value when its subtree is already unbalanced, the whole check takes one visit per node. Aim for O(n).",
+        "l3": "Technique: a post-order traversal that returns each subtree's height, or a marker meaning unbalanced. It fits because children are handled before their parent, so each node decides from two numbers. C note: handle a NULL node at the start of the function, and remember that a chain-shaped tree of 100000 nodes can overflow the call stack, so an explicit stack is safer when the height can be large.",
+        "l4": "1. Let each node first get the heights reported by its children. 2. If either child reported unbalanced, or the heights differ by more than 1, report unbalanced. 3. Otherwise report one more than the larger height, and answer from the root's report."
+      }
+    },
+    {
+      "id": "p28-pattern-occurrences",
+      "pattern": "string-matching",
+      "alt_patterns": [],
+      "statement": "You are given a text of length n and a pattern of length m (1 <= m <= n <= 1000000), both lowercase letters. Print every starting position (0-based) where the pattern occurs in the text; occurrences may overlap.",
+      "attempt": "At every position of the text, compare the pattern character by character.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "With a text of all 'a' and a pattern of many 'a' followed by 'b', almost every position compares nearly m characters, about n times m steps."},
+      "c_note": "Use global buffers of a million and one chars, and compute strlen once.",
+      "hints": {
+        "l1": "You need every position where the pattern starts, including overlapping ones. Notice both strings can be a million characters long. When a comparison fails after several matching characters, what do you already know about the text there?",
+        "l2": "Key observation: after a mismatch, the characters you already matched are a beginning of the pattern, so the longest part of that beginning which is also its end tells you where the next possible match starts, without re-reading the text. Aim for O(n + m).",
+        "l3": "Technique: KMP string matching with a prefix function (failure table). It fits because the table, built once from the pattern, lets the scan of the text continue after every mismatch without stepping back. C note: keep both strings in large global char buffers and call strlen once before the loops, not in a loop condition.",
+        "l4": "1. For each beginning of the pattern, find the longest part that is both its start and its end. 2. Scan the text once, falling back by that amount after a mismatch instead of restarting. 3. Record a position each time the whole pattern has matched, then fall back to look for overlaps."
+      }
+    },
+    {
+      "id": "p29-city-distances",
+      "pattern": "floyd-warshall",
+      "alt_patterns": ["dijkstra"],
+      "statement": "There are n cities (1 <= n <= 400) and m two-way roads (1 <= m <= 80000) with lengths between 1 and 1000000. Then q queries follow (1 <= q <= 100000), each asking for the shortest distance between cities a and b, or -1 if there is no route.",
+      "attempt": "For each query, search for the shortest path from a to b.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "100000 separate searches on a graph with up to about 80000 roads is far too slow; the graph is small enough to precompute every pair once."},
+      "c_note": "Use long long and check for infinity before adding; the table is about 1.3 MB, so make it global.",
+      "hints": {
+        "l1": "You must answer up to 100000 distance questions, but the map has at most 400 cities. Notice 400 times 400 is only 160000 pairs. Could you work out every pair's distance once, before the questions arrive?",
+        "l2": "Key observation: let routes use intermediate cities one at a time; once a new city k is allowed, the best route between two cities either avoids k or goes through it. Doing this for every k and every pair costs O(n^3), about 64 million steps for n = 400.",
+        "l3": "Technique: Floyd-Warshall, filling a table of shortest distances between all cities. It fits because n is tiny, so filling an n by n table once makes every query a single lookup. C note: use long long distances, skip a pair when either part is still infinite so the sum cannot overflow, and make the 400 by 400 table global.",
+        "l4": "1. Fill the table with the shortest road between each pair, zero from each city to itself, and infinity elsewhere. 2. For each city in turn as the intermediate stop, improve every pair that is shorter through it. 3. Answer each query by reading the table."
+      }
+    },
+    {
+      "id": "p30-prime-queries",
+      "pattern": "sieve",
+      "alt_patterns": [],
+      "statement": "You get q questions (1 <= q <= 100000), each an integer x (1 <= x <= 10000000). For each, print YES if x is prime, otherwise print NO.",
+      "attempt": "For each x, try dividing by every number from 2 to x - 1.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "That is up to ten million divisions for a single question."},
+      "c_note": "A global char array of 10^7 + 1 entries, and long long when squaring.",
+      "hints": {
+        "l1": "You must answer up to 100000 prime questions, all about numbers up to ten million. Notice the limit is fixed and known before any question. Could you decide primality for every number up to that limit once, in advance?",
+        "l2": "Key observation: every composite number has a prime factor no larger than its square root, so crossing out the multiples of each prime up to the square root of the limit leaves exactly the primes. That costs O(N log log N) once, then O(1) per question.",
+        "l3": "Technique: the Sieve of Eratosthenes. It fits because the limit is fixed and modest, so marking every number once lets each question be answered with one lookup. C note: a char array of 10,000,001 entries is about 10 MB, so make it global, and compare the square of a number using long long so it cannot overflow.",
+        "l4": "1. Mark every number from 2 to ten million as possibly prime, and 0 and 1 as not prime. 2. For each number still marked, starting at 2, cross out its multiples. 3. Answer each question by reading the mark for x."
+      }
+    },
+    {
+      "id": "p31-subsidised-roads",
+      "pattern": "bellman-ford",
+      "alt_patterns": [],
+      "statement": "There are n cities (1 <= n <= 1000) and m one-way roads (1 <= m <= 5000). Each road has a cost between -10000 and 10000; a negative cost is a subsidy. If some cycle reachable from city 1 has a negative total cost, print NEGATIVE CYCLE. Otherwise print the minimum cost from city 1 to city n, or UNREACHABLE if there is no route.",
+      "attempt": "Use Dijkstra's algorithm from city 1.",
+      "attempt_verdict": {"verdict": "wrong", "why": "Dijkstra finalises a city as soon as it is the closest, but a negative road found later can still make it cheaper, and it cannot detect negative cycles."},
+      "c_note": "Store the roads as structs in one array; use long long distances and skip roads that start at a city that is still unreachable.",
+      "hints": {
+        "l1": "You need one cost, or a report that it is unbounded or impossible. Notice some roads have negative costs. Why can a city that looks finished early still get cheaper later?",
+        "l2": "Key observation: if no negative cycle is reachable, a cheapest route uses at most n - 1 roads, so improving costs along every road n - 1 times is enough; if one more pass still improves something, a negative cycle exists. That is about n x m, roughly 5 million steps.",
+        "l3": "Technique: Bellman-Ford. It fits because it copes with negative road costs by repeatedly relaxing every road, and one extra round detects a negative cycle. C note: store the roads as structs in one array, use long long distances, and skip roads that start at a city that is still unreachable.",
+        "l4": "1. Set city 1 to cost zero and every other city to infinity. 2. Go over all roads n - 1 times, lowering a city's cost whenever a road into it gives a cheaper route. 3. Do one more pass: if anything still improves, print NEGATIVE CYCLE; otherwise print the cost of city n or UNREACHABLE."
+      }
+    },
+    {
+      "id": "p32-range-sum-updates",
+      "pattern": "segment-tree",
+      "alt_patterns": [],
+      "statement": "You are given n integers (1 <= n <= 200000) and q operations (1 <= q <= 200000). 'S i x' sets the i-th value to x (-1000000000 <= x <= 1000000000). 'Q l r' asks for the sum of the values from position l to r inclusive. Print the answer to every Q.",
+      "attempt": "Keep prefix sums and rebuild them after every S.",
+      "attempt_verdict": {"verdict": "too_slow", "why": "Queries become instant, but each rebuild is O(n), so up to 4 * 10^10 steps in total."},
+      "c_note": "A global long long array of 4n entries holds the tree; sums can reach 2 * 10^14.",
+      "hints": {
+        "l1": "You must answer range sums while values keep changing. Notice there can be 200000 of each operation. Running totals make a query instant but an update slow; is there a way to make both reasonably fast?",
+        "l2": "Key observation: if you store the sums of nested halves of the array, any range is covered by about log n stored pieces, and changing one value only affects the log n pieces that contain it. Aim for O(log n) per operation.",
+        "l3": "Technique: a segment tree (a Fenwick tree also works for sums). It fits because both a range sum and a single update touch only O(log n) nodes. C note: keep the tree in a global long long array of 4n entries, with the root at 1 and the children of node i at 2i and 2i + 1, because sums can reach 2 * 10^14.",
+        "l4": "1. Build the sum of every piece from the single values upward. 2. For Q, add up the few pieces that exactly cover positions l to r. 3. For S, change the value and recompute every piece that contains it."
+      }
+    }
+  ]
+}

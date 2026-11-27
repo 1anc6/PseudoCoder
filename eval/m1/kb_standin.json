@@ -1,0 +1,13 @@
+{
+  "_note": "Stand-in for knowledge-base retrieval until M2. Technique, key observation and complexity come from problems.json gold; c_note is added here. This simulates retrieval finding the right pattern (best case).",
+  "p01-longest-unique-substring": "No built-in hash set is needed: with only 26 lowercase letters, a plain int array indexed by c - 'a' is enough.",
+  "p02-pair-sum-sorted": "Two int indices are all the extra state required, so no malloc and no extra array.",
+  "p03-subarray-sum-k": "C has no built-in hash map, so you must build one, for example open addressing over arrays of keys and counts. Use long long for the running sum to be safe.",
+  "p04-kth-largest-stream": "C has no built-in priority queue; a binary heap stored in a plain array of size k works.",
+  "p05-balanced-brackets": "C has no built-in stack; a char array sized to the input length plus a top index is enough.",
+  "p06-grid-shortest-path": "C has no built-in queue; an array of R*C cell indices with head and tail indices is enough because each cell enters at most once. A 1000 x 1000 grid is too big for a local array on the stack, so make it global or malloc it.",
+  "p07-stairs-123": "Reduce modulo 1000000007 after each addition so values stay in range; long long avoids overflow while adding three terms.",
+  "p08-linked-list-cycle": "Pointers can be compared directly with ==, and NULL marks the end of a list without a cycle; no malloc is needed.",
+  "p09-max-non-overlapping": "Store intervals in an array of structs and sort with qsort and a comparator function on the end field.",
+  "p10-ship-capacity": "The answer lies between the largest weight and the total weight (at most 25,000,000), which fits in an int."
+}

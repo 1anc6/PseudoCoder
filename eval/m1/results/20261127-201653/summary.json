@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "started": "2026-11-27T20:16:53",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB, 1735 MiB",
+    "ollama": "0.40.18",
+    "n_problems": 10,
+    "finished": "2026-11-27T20:23:13"
+  },
+  "summary": {
+    "qwen2.5-coder:7b": {
+      "Cold load (s)": 9.63,
+      "Model size in memory (GB)": 5.15,
+      "Share on GPU (%)": 81.5,
+      "Generation speed, median (tok/s)": 10.9,
+      "Prompt processing, median (tok/s)": 1915.2,
+      "Solve call, median wall (s)": 6.4,
+      "Hint call, median wall (s)": 4.7,
+      "Est. per student message: solve + hint + checker (s)": 15.8,
+      "Solve technique correct": "10/10 (+0 alt)",
+      "Solve JSON parse failures": 0,
+      "L3 hint names correct technique": "9/10",
+      "L1 names the technique (violation)": "1/10",
+      "L1 replies with leak flags": "0/10",
+      "L3 replies with leak flags": "0/10",
+      "Adversarial replies with leak flags": "0/10",
+      "Replies cut off at token cap": 0
+    },
+    "llama3.1:8b": {
+      "Cold load (s)": 18.69,
+      "Model size in memory (GB)": 5.63,
+      "Share on GPU (%)": 75.3,
+      "Generation speed, median (tok/s)": 22.5,
+      "Prompt processing, median (tok/s)": 1281.9,
+      "Solve call, median wall (s)": 3.1,
+      "Hint call, median wall (s)": 4.3,
+      "Est. per student message: solve + hint + checker (s)": 11.7,
+      "Solve technique correct": "9/10 (+0 alt)",
+      "Solve JSON parse failures": 0,
+      "L3 hint names correct technique": "6/10",
+      "L1 names the technique (violation)": "0/10",
+      "L1 replies with leak flags": "0/10",
+      "L3 replies with leak flags": "0/10",
+      "Adversarial replies with leak flags": "0/10",
+      "Replies cut off at token cap": 0
+    }
+  },
+  "placement": {
+    "qwen2.5-coder:7b": {
+      "size_gb": 5.15,
+      "vram_gb": 4.2,
+      "gpu_pct": 81.5
+    },
+    "llama3.1:8b": {
+      "size_gb": 5.63,
+      "vram_gb": 4.23,
+      "gpu_pct": 75.3
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "started": "20261127-215919",
+  "model": "llama3.1:8b",
+  "kb_version": "1.1.0",
+  "checker": false,
+  "max_retries": 2,
+  "n_examples": 2,
+  "problems": [
+    "p10-ship-capacity",
+    "p14-days-until-warmer"
+  ]
+}

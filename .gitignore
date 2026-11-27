@@ -1,0 +1,21 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / frontend (later milestones)
+node_modules/
+dist/
+
+# Editor and OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
