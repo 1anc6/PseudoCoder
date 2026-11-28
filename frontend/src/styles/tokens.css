@@ -1,0 +1,126 @@
+:root {
+  /* Backdrop fields: cool greys with a trace of sage, stone and lavender, very low contrast. */
+  --field-base: #d8dbe0;
+  --field-sage: #d3dad7;
+  --field-stone: #dddbd7;
+  --field-lavender: #d9d8e6;
+
+  /* Glass surfaces (alpha over the backdrop). Ratios in README.md are computed on these composites. */
+  --glass-window: rgb(210 213 220 / 0.74);
+  --glass-main: rgb(242 244 247 / 0.84);
+  --glass-composer: rgb(246 247 248 / 0.72);
+  --glass-drawer: rgb(240 241 243 / 0.86);
+  --glass-border: rgb(255 255 255 / 0.62);
+  --glass-border-soft: rgb(255 255 255 / 0.4);
+  --glass-blur: blur(28px) saturate(150%);
+  --glass-blur-soft: blur(18px) saturate(140%);
+  /* The window pane stays a cool grey, so it barely lifts the field's colour. */
+  --glass-blur-window: blur(32px) saturate(110%);
+
+  /* Solid fallbacks when backdrop-filter is missing. */
+  --solid-window: #d4d6db;
+  --solid-main: #eef0f2;
+  --solid-composer: #f5f6f7;
+  --solid-drawer: #f1f2f4;
+
+  --card: rgb(255 255 255 / 0.95);
+  /* Peeking cards sit a step below the front card in value, not only in shadow. */
+  --card-peek: rgb(255 255 255 / 0.6);
+  --bubble-tutor: rgb(255 255 255 / 0.8);
+  --bubble-student: #dfe7f3;
+  --fill-soft: rgb(24 28 33 / 0.05);
+  --fill-hover: rgb(24 28 33 / 0.07);
+  --fill-white: #ffffff;
+  --scrim: rgb(32 36 42 / 0.22);
+
+  /* Ink. Muted text stays at or above 4.5:1 on every surface it sits on. */
+  --ink: #191c20;
+  --ink-2: #434a53;
+  --ink-3: #4f5761;
+  --line: rgb(24 28 33 / 0.08);
+  --line-strong: rgb(24 28 33 / 0.14);
+
+  --primary: #17191c;
+  --primary-hover: #2a2d31;
+  --on-primary: #ffffff;
+
+  /* Tutor accent. */
+  --lavender: #e9e4f6;
+  --lavender-strong: #d9d1f0;
+  --lavender-ink: #4a3c7a;
+  --focus: #5b4fc4;
+  --selection: rgb(110 92 200 / 0.22);
+
+  /* Verdict colours: used for verdicts only. */
+  --works-bg: #dff1e4;
+  --works-ink: #1f6a3b;
+  --amber-bg: #f6ead2;
+  --amber-ink: #84560f;
+  --rose-bg: #f6dfe3;
+  --rose-ink: #962b3e;
+
+  /* Spacing: 4 px scale. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 28px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-14: 56px;
+  --s-16: 64px;
+
+  /* Radii. */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --r-2xl: 28px;
+  --r-pill: 999px;
+
+  /* Type scale. */
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --lh-tight: 1.25;
+  --lh-ui: 1.45;
+  --lh-read: 1.6;
+
+  /* Soft offset shadows. */
+  --shadow-window: 0 32px 80px -32px rgb(38 44 52 / 0.34), 0 10px 28px -14px rgb(38 44 52 / 0.16);
+  --shadow-card: 0 18px 40px -20px rgb(38 44 52 / 0.3), 0 3px 8px -3px rgb(38 44 52 / 0.1);
+  --shadow-peek: 0 12px 28px -18px rgb(38 44 52 / 0.26), 0 2px 6px -3px rgb(38 44 52 / 0.08);
+  --shadow-pill: 0 8px 20px -10px rgb(38 44 52 / 0.26), 0 1px 3px rgb(38 44 52 / 0.08);
+  --shadow-button: 0 4px 12px -5px rgb(38 44 52 / 0.3), 0 1px 2px rgb(38 44 52 / 0.08);
+  --shadow-drawer: 0 24px 64px -24px rgb(38 44 52 / 0.36);
+
+  /* Motion. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 160ms;
+  --dur-tip: 150ms;
+  --dur-indicator: 200ms;
+  --dur-swap: 240ms;
+  --dur-enter: 300ms;
+  --dur-drawer: 300ms;
+  /* Exits run faster than entrances. */
+  --dur-drawer-exit: 200ms;
+  --dur-deal: 260ms;
+
+  /* Layout. */
+  --rail: 72px;
+  --panel: 280px;
+  --column: 600px;
+  --inset: 16px;
+}
