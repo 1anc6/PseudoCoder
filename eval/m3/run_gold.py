@@ -60,7 +60,7 @@ def run_problem(tutor, kb, g):
             "feedback": reply.feedback, "drafts": reply.drafts,
             "calls": [{k: c.get(k) for k in ("step", "level", "attempt", "wall_s", "output_tokens", "parsed",
                                              "guardrail_problems", "problems", "verdict", "why_used", "answers",
-                                             "checks")}
+                                             "checks", "proposed", "replaced", "kept")}
                       for c in calls],
             "model_s": round(sum(c["wall_s"] for c in calls), 2),
         })
@@ -103,6 +103,39 @@ def pct(n, d):
     return f"{n}/{d} ({100 * n / d:.0f}%)" if d else "n/a"
 
 
+def first_guardrail_problems(rep):
+    """The guardrail result for a reply's first draft. Its calls can start with analyse or verdict, and a Level 4
+    served from the KB has no hint call at all; its one draft then carries the guardrail result."""
+    hint_calls = [c for c in rep["calls"] if c["step"] == "hint"]
+    return hint_calls[0].get("guardrail_problems") if hint_calls else rep["drafts"][0]["problems"]
+
+
+def slot_summary(rows):
+    """Report lines on the grounded Level 4 slots calls; none for runs without any (before Settings.l4_mode)."""
+    l4 = [rep for r in rows for rep in r["replies"] if rep["kind"] == "hint" and rep["level"] == 4]
+    calls = [c for rep in l4 for c in rep["calls"] if c["step"] == "slots"]
+    if not calls:
+        return []
+    filled = sum(len(c.get("replaced") or {}) for c in calls)
+    asked = filled + sum(len(c.get("kept") or {}) for c in calls)
+    reasons = Counter(why.split(" (")[0] for c in calls for why in (c.get("kept") or {}).values())
+    return ["", "## Level 4 slots", "",
+            "Patterns without slots make no slots call; their L4 is the KB milestones as written.", "",
+            "| Measure | Result |", "|---|---|",
+            f"| L4 replies with a slots call | {pct(len(calls), len(l4))} |",
+            f"| Replies that were not JSON | {sum(c.get('parsed') is False for c in calls)} |",
+            f"| Slots asked | {asked} |",
+            f"| Filled with the problem's word | {pct(filled, asked)} |",
+            f"| Kept the default, by reason | {dict(reasons.most_common()) or '-'} |"]
+
+
+def slot_line(call):
+    """One hand-review line: what the model proposed for each slot and what was served."""
+    parts = [f"{key} {json.dumps(call[key], ensure_ascii=False)}" for key in ("proposed", "replaced", "kept")
+             if call.get(key) is not None]  # runs before 2026-11-28 did not record "proposed"
+    return "Slots: " + "; ".join(parts)
+
+
 def write_report(out, rows, meta):
     n = len(rows)
     exact = sum(r["chosen"] == r["gold_pattern"] for r in rows)
@@ -118,7 +151,8 @@ def write_report(out, rows, meta):
     confusion = Counter(f"{r['gold_verdict']} -> {r['verdict']}" for r in rows if r["verdict"] != r["gold_verdict"])
     lines = [f"# M3 gold-set run ({meta['started']})", "",
              f"Model `{meta['model']}`, KB {meta['kb_version']}, checker {'on' if meta['checker'] else 'off'}, "
-             f"max retries {meta['max_retries']}, {n} problems.", "",
+             # Runs from before Settings.l4_mode all had model-written Level 4 hints.
+             f"max retries {meta['max_retries']}, L4 mode {meta.get('l4_mode', 'model')}, {n} problems.", "",
              "Retrieval is optimistic: the catalogue signals were written alongside these problems.", "",
              "## Pipeline", "",
              "| Measure | Result |", "|---|---|",
@@ -135,21 +169,23 @@ def write_report(out, rows, meta):
              f"| Analyse call, s (median) | {med([r['analyse_s'] for r in rows])} |",
              f"| Wall time per problem, s (median) | {med([r['wall_s'] for r in rows])} |",
              "", "## Hints by level", "",
-             "| Level | First draft passes guardrails | First draft passes all checks | Served from model | Fallback | Mean drafts | Checker rejections | Re-check issues (served) | Model s per reply (median) |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| Level | First draft passes guardrails | First draft passes all checks | Served from model | Served from KB | Fallback | Mean drafts | Checker rejections | Re-check issues (served) | Model s per reply (median) |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for level in range(1, 5):
         rs = [rep for r in rows for rep in r["replies"] if rep["kind"] == "hint" and rep["level"] == level]
         if not rs:
             continue
         d = len(rs)
-        g_first = sum(not rep["calls"][0].get("guardrail_problems") for rep in rs if rep["calls"])
+        g_first = sum(not first_guardrail_problems(rep) for rep in rs if rep["drafts"])
         all_first = sum(not rep["drafts"][0]["problems"] for rep in rs if rep["drafts"])
-        model = sum(rep["source"] == "model" for rep in rs)
+        served = Counter(rep["source"] for rep in rs)
         checker_rej = sum(1 for rep in rs for c in rep["calls"] if c["step"] == "check" and c.get("problems"))
         recheck = sum(bool(rep["recheck"]) for rep in rs)
-        lines.append(f"| L{level} | {pct(g_first, d)} | {pct(all_first, d)} | {pct(model, d)} | {pct(d - model, d)} | "
+        lines.append(f"| L{level} | {pct(g_first, d)} | {pct(all_first, d)} | {pct(served['model'], d)} | "
+                     f"{pct(served['kb'], d)} | {pct(served['fallback'], d)} | "
                      f"{statistics.mean(len(rep['drafts']) for rep in rs):.2f} | {checker_rej} | {pct(recheck, d)} | "
                      f"{med([rep['model_s'] for rep in rs])} |")
+    lines += slot_summary(rows)
     probs = Counter(p.split(" (")[0].split(";")[0] for r in rows for rep in r["replies"] for dr in rep["drafts"]
                     for p in dr["problems"])
     lines += ["", "## Why drafts were rejected", "", "| Problem | Drafts |", "|---|---|"]
@@ -164,7 +200,8 @@ def write_report(out, rows, meta):
         mark = "" if r["chosen"] in [r["gold_pattern"], *r["alt_patterns"]] else " **miss**"
         lines.append(f"| {r['id']} | {r['gold_pattern']} | {r['chosen']} ({r['match']}){mark} | "
                      f"{r['gold_verdict']} / {r['verdict']} | {srcs} | {issues} | {r['n_calls']} | {r['wall_s']} |")
-    lines += ["", "Sources: M = model hint, F = fallback; the digit is the number of drafts."]
+    lines += ["", "Sources: M = model hint, K = KB milestones with the problem's words (Level 4), F = fallback; "
+              "the digit is the number of drafts."]
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -185,6 +222,7 @@ def write_hand_review(out, rows, gold_by_id):
                 continue
             lv = rep["level"]
             lines += [f"**L{lv} served ({rep['source']}, {len(rep['drafts'])} draft(s)).**", "", "> " + rep["text"].replace("\n", "\n> "), ""]
+            lines += [x for c in rep["calls"] if c["step"] == "slots" for x in (slot_line(c), "")]
             if rep["recheck"]:
                 lines += [f"Re-check issues: {'; '.join(rep['recheck'])}", ""]
             for i, dr in enumerate(rep["drafts"], 1):
@@ -229,7 +267,8 @@ def main():
     out = HERE / "results" / started
     out.mkdir(parents=True, exist_ok=True)
     meta = {"started": started, "model": settings.model, "kb_version": kb.version, "checker": settings.use_checker,
-            "max_retries": settings.max_retries, "n_examples": settings.n_examples, "problems": [g["id"] for g in problems]}
+            "max_retries": settings.max_retries, "n_examples": settings.n_examples, "l4_mode": settings.l4_mode,
+            "problems": [g["id"] for g in problems]}
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     print(f"Warming up {settings.model} ...", flush=True)

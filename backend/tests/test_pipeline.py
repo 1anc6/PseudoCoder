@@ -3,20 +3,32 @@
   cd backend
   python -m unittest discover -s tests -v
 """
+import dataclasses
+import importlib.util
 import json
+import os
 import re
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from app.config import Settings
 from app.kb import KB
-from app.pipeline import fallbacks, guardrails, prompts
+from app.pipeline import fallbacks, guardrails, milestones, prompts
 from app.pipeline.tutor import Tutor, is_code_request, verdict_from
 from app.providers.base import Completion
 
+ROOT = Path(__file__).resolve().parents[2]
 KB_ = KB.load()
 OK_CHECK = json.dumps({"follows_rule": True, "gives_code": False, "contradicts_reference": False, "problem": ""})
 WINDOW_PROBLEM = ("Given a string s of lowercase letters (1 <= |s| <= 100000), print the length of the longest "
                   "substring with no repeated character.")
+WINDOW_SLOTS = json.dumps({"range": "substring", "element": "letter"})
+BRACKETS_PROBLEM = ("Given a string of up to 100000 characters, each one of ()[]{}, print YES if every bracket is "
+                    "closed by the same type in the correct order, otherwise print NO.")
+ROADS_PROBLEM = ("There are n cities (1 <= n <= 1000) and m one-way roads (1 <= m <= 5000). Each road has a cost "
+                 "between -10000 and 10000. Print the minimum cost from city 1 to city n.")
 
 
 def good_hint(level, user):
@@ -35,7 +47,7 @@ class FakeModel:
 
     name = "fake"
 
-    def __init__(self, analysis=None, tiebreak=None, verdict=None, hint=None, check=None):
+    def __init__(self, analysis=None, tiebreak=None, verdict=None, hint=None, check=None, slots=None):
         self.analysis = analysis or {"is_problem": True, "technique": "sliding window", "pattern_id": "sliding-window",
                                      "complexity_target": "O(n)"}
         self.tiebreak = tiebreak or {}
@@ -43,6 +55,7 @@ class FakeModel:
                                    "why": "You check about n squared substrings, too many for n = 100000."}
         self.hint = hint or good_hint
         self.check = check or (lambda hint: OK_CHECK)
+        self.slots = slots or (lambda user: WINDOW_SLOTS)
         self.calls = []
 
     def generate(self, system, user, *, json_mode=False, max_tokens=300):
@@ -54,6 +67,8 @@ class FakeModel:
             kind, out = "verdict", json.dumps(self.verdict)
         elif system.startswith("You review one hint"):
             kind, out = "check", self.check(user.split("Hint to review:\n", 1)[1])
+        elif system == prompts.SLOTS_SYSTEM:
+            kind, out = "slots", self.slots(user)
         else:
             level = int(re.search(r"Write the Level (\d) hint", user).group(1))
             kind, out = f"hint{level}", self.hint(level, user)
@@ -71,6 +86,14 @@ def tutor(model, **settings):
 def banned_for(pattern_ids, statement=""):
     regexes = [r for pid in pattern_ids for r in KB_.patterns[pid].regexes]
     return [r for r in regexes if not r.search(statement)]
+
+
+def to_level_4(t, problem):
+    """L1, "next" for L2, an attempt for L3, "next" for L4; returns the session and the L4 reply."""
+    s, _ = t.start(problem)
+    t.handle(s, "next")
+    t.handle(s, "I would check every substring and test it for duplicates")
+    return s, t.handle(s, "next")
 
 
 class GuardrailTests(unittest.TestCase):
@@ -387,6 +410,314 @@ class AnalysisTests(unittest.TestCase):
         gold_problem = KB_.gold[0]["statement"]
         s2, _ = t.start(gold_problem)
         self.assertTrue(all(e["statement"] != gold_problem for e in t._examples(s2, 1)))
+
+
+GOLD = {g["id"][:3]: g["statement"] for g in KB_.gold}
+GREEDY_PROBLEM = ("There are n meetings (1 <= n <= 200000), each with a start and an end time. Choose as many "
+                  "meetings as possible so that none overlap, and print the earliest start among them.")
+
+
+def fill(pid, data, problem, banned=()):
+    """(filled milestones, trace) for a KB pattern."""
+    return milestones.fill(KB_.patterns[pid], data, problem=problem, banned=banned)
+
+
+def load_script(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class InflectionTests(unittest.TestCase):
+    PAIRS = [("city", "cities"), ("query", "queries"), ("day", "days"), ("key", "keys"), ("box", "boxes"),
+             ("match", "matches"), ("dish", "dishes"), ("class", "classes"), ("edge", "edges"), ("case", "cases"),
+             ("size", "sizes"), ("person", "people"), ("child", "children"), ("man", "men"), ("woman", "women"),
+             ("vertex", "vertices"), ("top-left cell", "top-left cells")]
+
+    def test_plural_and_singular(self):
+        for one, many in self.PAIRS:
+            with self.subTest(word=one):
+                self.assertEqual(milestones.inflect(one, "plural"), many)
+                self.assertEqual(milestones.inflect(many, "singular"), one)
+                self.assertEqual(milestones.inflect(many, "plural"), many)
+                self.assertEqual(milestones.inflect(one, "singular"), one)
+        self.assertEqual(milestones.plural("bus"), "buses")
+        self.assertEqual(milestones.singular("status"), "status")
+
+    def test_caps_digits_and_short_words_stay(self):
+        for word in ("T", "BFS", "42", "s", "it"):
+            with self.subTest(word=word):
+                self.assertEqual((milestones.plural(word), milestones.singular(word)), (word, word))
+        self.assertEqual(milestones.inflect("target T", "plural"), "target T")
+        self.assertEqual(milestones.inflect("n integers", None), "n integers")
+
+    def test_number_comes_from_the_default(self):
+        self.assertEqual([milestones.number(d) for d in ("items", "item", "data", "class", "top-left cell")],
+                         ["plural", "singular", None, "singular", "singular"])
+        self.assertEqual(milestones.pairs(KB_.patterns["stack"].slots), {"items": "item"})
+        self.assertEqual(milestones.pairs(KB_.patterns["mst"].slots), {"edges": "edge"})
+        self.assertEqual(milestones.pairs(KB_.patterns["floyd-warshall"].slots), {})
+
+    def test_article_rules(self):
+        cases = [("bracket", "A bracket"), ("edge", "An edge"), ("hour", "An hour"), ("unit", "A unit"),
+                 ("user", "A user"), ("usual pair", "A usual pair"), ("one-way road", "A one-way road")]
+        for value, expected in cases:
+            with self.subTest(value=value):
+                self.assertEqual(milestones.render(["An {x} closes."], {"x": value}, {"x": "item"}), [f"{expected} closes."])
+                self.assertEqual(milestones.render(["Take a {x}."], {"x": value}, {"x": "node"}),
+                                 [f"Take {expected[0].lower() + expected[1:]}."])
+
+
+class MilestoneTests(unittest.TestCase):
+    """Grounded Level 4 from the KB milestones, with the problem's own words in the slots."""
+
+    def test_defaults_render_the_milestones(self):
+        self.assertEqual(len(KB_.patterns), 32)
+        for pid, p in KB_.patterns.items():
+            with self.subTest(pattern=pid):
+                self.assertEqual(len(p.milestone_templates), len(p.milestones))
+                self.assertEqual(milestones.render(p.milestone_templates, p.slots), p.milestones)
+                self.assertEqual(milestones.render(p.milestone_templates, p.slots, p.slots), p.milestones)
+                self.assertEqual(milestones.hint(p, None, problem="")[0], fallbacks.hint(4, p))
+
+    def test_slots_name_things_not_roles(self):
+        self.assertEqual(KB_.patterns["dp-knapsack"].slots, {"item": "item"})
+        self.assertEqual(KB_.patterns["binary-search-answer"].slots, {})
+        self.assertEqual(KB_.patterns["string-matching"].slots, {})
+
+    def test_real_run_number_slips(self):
+        """The 6 singular/plural slips of M3 run 20261128-004001, with the model's own proposals."""
+        cases = [("dfs", "p21", {"point": "land cells"}, ["Go through every land cell, skipping"]),
+                 ("union-find", "p23", {"item": "people"}, ["Give every person its own group."]),
+                 ("dijkstra", "p29", {"node": "cities", "nodes": "cities"},
+                  ["finalise the closest unfinished city and try to improve its neighbours", "no unfinished cities remain"]),
+                 ("hashing", "p12", {"element": "integers", "data": "n integers"},
+                  ["remember for each integer.", "Walk through the n integers,"]),
+                 ("prefix-sum", "p03", {"range": "contiguous subarrays"}, ["Express each contiguous subarray as"]),
+                 ("dp-knapsack", "p20", {"value": "maximum total value", "item": "items"},
+                  ["Define the best value for every", "For each item, update the capacities so the item is used"])]
+        for pid, gid, data, expected in cases:
+            with self.subTest(pattern=pid):
+                text, _ = milestones.hint(KB_.patterns[pid], data, problem=GOLD[gid])
+                for part in expected:
+                    self.assertIn(part, text)
+
+    def test_valid_replacement_fixes_the_article(self):
+        filled, trace = fill("stack", {"items": "brackets", "item": "bracket"}, BRACKETS_PROBLEM)
+        self.assertEqual(filled[:2], ["Keep unfinished brackets as you read.",
+                                      "When a bracket closes, match it with the most recent unfinished one."])
+        self.assertEqual((trace["replaced"], trace["kept"]), ({"items": "brackets", "item": "bracket"}, {}))
+        filled, _ = fill("bellman-ford", {"edge": "road"}, ROADS_PROBLEM)
+        self.assertEqual(filled[1], "Go over every road V - 1 times, improving distances where a road gives a cheaper route.")
+
+    def test_values_are_normalised(self):
+        cases = [("the brackets", "brackets"), ("A bracket", "brackets"), ("Brackets", "brackets"),
+                 ("  brackets ", "brackets")]
+        for value, expected in cases:
+            with self.subTest(value=value):
+                self.assertEqual(fill("stack", {"items": value}, BRACKETS_PROBLEM)[1]["replaced"]["items"], expected)
+        self.assertEqual(fill("two-pointers", {"goal": "the Target T"}, GOLD["p02"])[1]["replaced"], {"goal": "target T"})
+        # Whitespace inside a value: tabs and runs of spaces become one space, including in a slot that is not inflected.
+        text, _ = milestones.hint(KB_.patterns["dfs"], {"point": "  land \t cells\n"}, problem=GOLD["p21"])
+        self.assertTrue(text.startswith("1. Go through every land cell, skipping ones already visited."))
+        filled, _ = fill("hashing", {"data": " n   integers "}, GOLD["p12"])
+        self.assertEqual(filled[1], "Walk through the n integers, checking the table before inserting.")
+
+    def test_statement_matching(self):
+        # Compared in singular form and as whole tokens: city/cities and person/people match, digits must match too.
+        accepted = [("dijkstra", "node", "city", "Given n cities and m roads, print the shortest route.", "city"),
+                    ("union-find", "item", "person", GOLD["p23"], "person"),
+                    ("floyd-warshall", "city", "city 1", ROADS_PROBLEM, "city 1"),
+                    ("union-find", "item", "types", BRACKETS_PROBLEM, "type")]
+        for pid, slot, value, problem, expected in accepted:
+            with self.subTest(value=value):
+                trace = fill(pid, {slot: value}, problem)[1]
+                self.assertEqual(trace["replaced"][slot], expected)
+                self.assertNotIn(slot, trace["kept"])
+        rejected = [("sliding-window", {"range": "subsequence"}, GOLD["p01"], "not in the statement (subsequence)"),
+                    ("floyd-warshall", {"city": "city 7"}, ROADS_PROBLEM, "not in the statement (7)"),
+                    ("stack", {"item": "box"}, BRACKETS_PROBLEM, "not in the statement (box)"),
+                    ("two-pointers", {"goal": "T"}, GOLD["p02"], "no word of 3 or more letters")]
+        rejected += [("stack", {"item": v}, BRACKETS_PROBLEM, "no word of 3 or more letters") for v in ("-", "s", "42", "IF")]
+        for pid, data, problem, reason in rejected:
+            with self.subTest(value=data):
+                trace = fill(pid, data, problem)[1]
+                self.assertEqual(trace["kept"][next(iter(data))], reason)
+
+    def test_rejected_values_keep_the_default(self):
+        p = KB_.patterns["stack"]
+        cases = [("parenthesis", "not in the statement"), ("the closing bracket of each type", "more than 4 words"),
+                 ("bracket[i]", "characters other"), ("bracket;", "characters other"), ("stack", "names the technique"),
+                 (7, "not a string"), (["bracket"], "not a string"), ("  ", "empty")]
+        for value, reason in cases:
+            with self.subTest(value=value):
+                filled, trace = fill("stack", {"items": "brackets", "item": value}, BRACKETS_PROBLEM, banned=p.regexes)
+                self.assertEqual(filled[1], "When a bracket closes, match it with the most recent unfinished one.")
+                self.assertTrue(trace["kept"] == {} and trace["proposed"]["item"] == value)
+        for value, reason in cases:
+            with self.subTest(value=value, alone=True):
+                filled, trace = fill("stack", {"item": value}, BRACKETS_PROBLEM, banned=p.regexes)
+                self.assertEqual(filled[1], p.milestones[1])
+                self.assertTrue(trace["kept"]["item"].startswith(reason), trace)
+        filled, trace = fill("stack", {"items": "brackets"}, BRACKETS_PROBLEM)
+        self.assertEqual(trace["kept"], {})  # "item" is missing, but its pair "items" gives the stem
+        filled, trace = fill("floyd-warshall", {"road": "road"}, ROADS_PROBLEM)
+        self.assertEqual(trace["kept"], {"road": "same as the default", "city": "missing"})
+
+    def test_an_echo_of_the_default_is_logged_first(self):
+        # "item" is not in the statement, but an echo means the model found nothing, so that is the reason logged.
+        for value in ("item", "Item", "an item", " item "):
+            with self.subTest(value=value):
+                self.assertEqual(fill("union-find", {"item": value}, BRACKETS_PROBLEM)[1]["kept"],
+                                 {"item": "same as the default"})
+        # A plural that becomes the default once put in the slot's number is an echo too (M3 p20 "items").
+        trace = fill("dp-knapsack", {"item": "items"}, GOLD["p20"])[1]
+        self.assertEqual((trace["replaced"], trace["kept"]), ({}, {"item": "same as the default"}))
+
+    def test_reply_keys_are_normalised_and_unwrapped(self):
+        for data in ({"{Item}": "bracket", " ITEMS ": "brackets"}, {"slots": {"item": "bracket"}},
+                     {"answer": {"{item}": "bracket"}}):
+            with self.subTest(data=data):
+                trace = fill("stack", data, BRACKETS_PROBLEM)[1]
+                self.assertEqual(trace["replaced"], {"items": "brackets", "item": "bracket"})
+        trace = fill("stack", {"item": {"value": "bracket"}}, BRACKETS_PROBLEM)[1]  # a slot name is never unwrapped
+        self.assertEqual(trace["kept"], {"items": "missing", "item": "not a string"})
+
+    def test_paired_slots_share_a_stem(self):
+        cases = [({"item": "bracket", "items": "characters"}, ("bracket", "brackets")),  # singular wins
+                 ({"item": "parenthesis", "items": "characters"}, ("character", "characters")),
+                 ({"item": "item", "items": "brackets"}, ("bracket", "brackets")),  # an echo is not a value
+                 ({"items": "bracket"}, ("bracket", "brackets"))]
+        for data, (one, many) in cases:
+            with self.subTest(data=data):
+                trace = fill("stack", data, BRACKETS_PROBLEM)[1]
+                self.assertEqual((trace["replaced"], trace["kept"]), ({"item": one, "items": many}, {}))
+                self.assertEqual(trace["proposed"], {"items": data.get("items"), "item": data.get("item")})
+        filled, _ = fill("mst", {"edges": "roads"}, GOLD["p25"])
+        self.assertEqual(filled[1], "Take each road that joins two different groups.")
+
+    def test_session_serves_level_4_from_the_kb(self):
+        m = FakeModel()
+        t = tutor(m)
+        s, r = to_level_4(t, WINDOW_PROBLEM)
+        self.assertEqual((r.kind, r.level, r.source, len(r.drafts)), ("hint", 4, "kb", 1))
+        self.assertEqual(r.text, "1. Grow the substring from the right one letter at a time. 2. While the substring "
+                                 "breaks the rule, shrink it from the left. 3. Record the best substring seen after each step.")
+        self.assertEqual((r.drafts[0]["text"], r.drafts[0]["problems"], s.history[-1]), (r.text, [], (4, r.text)))
+        self.assertNotIn("hint4", m.kinds())
+        self.assertEqual(m.kinds().count("slots"), 1)
+        user = dict(m.calls)["slots"]
+        self.assertIn("1. Grow the {range} from the right one {element} at a time.", user)
+        self.assertIn('- element (default "element")', user)
+        entry = next(e for e in s.trace if e["step"] == "slots")
+        self.assertEqual((entry["level"], entry["parsed"], entry["proposed"], entry["replaced"], entry["kept"]),
+                         (4, True, {"range": "substring", "element": "letter"},
+                          {"range": "substring", "element": "letter"}, {}))
+        self.assertEqual(t.handle(s, "next").kind, "end")
+
+    def test_session_checks_banned_names(self):
+        # "earliest end" uses only statement words, but names the greedy rule the statement does not.
+        m = FakeModel(analysis={"technique": "greedy", "candidates": ["greedy"]},
+                      slots=lambda user: json.dumps({"items": "earliest end"}))
+        s, r = to_level_4(tutor(m), GREEDY_PROBLEM)
+        self.assertEqual((s.pattern.id, r.source, r.text), ("greedy", "kb", fallbacks.hint(4, s.pattern)))
+        entry = next(e for e in s.trace if e["step"] == "slots")
+        self.assertTrue(entry["kept"]["items"].startswith("names the technique"), entry["kept"])
+
+    def test_malformed_json_gives_the_fallback_text(self):
+        s, r = to_level_4(tutor(FakeModel(slots=lambda user: "not json")), WINDOW_PROBLEM)
+        self.assertEqual((r.source, r.text), ("kb", fallbacks.hint(4, s.pattern)))
+        entry = next(e for e in s.trace if e["step"] == "slots")
+        self.assertEqual(entry["kept"], {"range": "no JSON reply", "element": "no JSON reply"})
+        self.assertEqual(entry["proposed"], {"range": None, "element": None})
+
+    def test_pattern_without_slots_makes_no_call(self):
+        m = FakeModel(analysis={"technique": "dynamic programming", "candidates": ["dp-1d"]})
+        s, r = to_level_4(tutor(m), "Climb n <= 1000000 steps taking 1, 2 or 3 at a time; count the ways.")
+        self.assertEqual((s.pattern.id, r.source, r.text), ("dp-1d", "kb", fallbacks.hint(4, s.pattern)))
+        self.assertNotIn("slots", m.kinds())
+        self.assertNotIn("hint4", m.kinds())
+
+    def test_guardrails_still_have_the_last_word(self):
+        bad = "1. Loop with for (int i = 0; i < n; i++). 2. Done."
+        with mock.patch.object(milestones, "hint", return_value=(bad, {"proposed": {}, "replaced": {}, "kept": {}})):
+            s, r = to_level_4(tutor(FakeModel()), WINDOW_PROBLEM)
+        self.assertEqual((r.source, r.text, r.drafts[0]["text"]), ("fallback", fallbacks.hint(4, s.pattern), bad))
+        self.assertTrue(any("code" in p for p in r.drafts[0]["problems"]))
+        self.assertEqual(s.history[-1], (4, r.text))
+
+    def assert_model_written(self, m, r):
+        self.assertEqual((r.level, r.source), (4, "model"))
+        self.assertIn("hint4", m.kinds())
+        self.assertNotIn("slots", m.kinds())
+
+    def test_ungrounded_level_4_is_model_written(self):
+        m = FakeModel(analysis={"is_problem": True, "technique": "meet in the middle", "pattern_id": "none",
+                                "complexity_target": "O(2^(n/2))"})
+        s, r = to_level_4(tutor(m), "Split 40 numbers into two groups with equal sums.")
+        self.assertIsNone(s.pattern)
+        self.assert_model_written(m, r)
+
+    def test_model_mode_level_4_is_model_written(self):
+        m = FakeModel()
+        _, r = to_level_4(tutor(m, l4_mode="model"), WINDOW_PROBLEM)
+        self.assert_model_written(m, r)
+
+    def test_pattern_without_templates_is_model_written(self):
+        m = FakeModel()
+        t = tutor(m)
+        s, _ = t.start(WINDOW_PROBLEM)
+        s.pattern = dataclasses.replace(s.pattern, milestone_templates=[], slots={})  # as loaded from a v1.1 KB
+        t.handle(s, "next")
+        t.handle(s, "I would check every substring and test it for duplicates")
+        self.assert_model_written(m, t.handle(s, "next"))
+
+    def test_l4_mode_setting(self):
+        self.assertEqual(Settings().l4_mode, "slots")
+        with mock.patch.dict(os.environ, {"TUTOR_L4_MODE": "model"}):
+            self.assertEqual(Settings.from_env().l4_mode, "model")
+        for make in (lambda: Settings(l4_mode="slot"), lambda: Settings.from_env(l4_mode="Model")):
+            with self.assertRaises(ValueError) as cm:
+                make()
+            self.assertIn("'slots', 'model'", str(cm.exception))
+
+
+class ReportTests(unittest.TestCase):
+    """The M3 report and the KB review show what the slots did (no model needed)."""
+
+    def test_report_and_hand_review_show_slots(self):
+        run_gold = load_script("run_gold", ROOT / "eval" / "m3" / "run_gold.py")
+        gold = [g for g in KB_.gold if g["id"][:3] in ("p05", "p07", "p23")]
+        rows = []
+        for g in gold:
+            m = FakeModel(analysis={"technique": "x", "candidates": [g["pattern"]]},
+                          slots=lambda user: json.dumps({"items": "brackets", "item": "people"}))
+            rows.append(run_gold.run_problem(Tutor(m, KB_, Settings()), KB_, g))
+        meta = {"started": "test", "model": "fake", "kb_version": KB_.version, "checker": False, "max_retries": 2,
+                "l4_mode": "slots"}
+        with tempfile.TemporaryDirectory() as out:
+            out = Path(out)
+            run_gold.write_report(out, rows, meta)
+            run_gold.write_hand_review(out, rows, {g["id"]: g for g in gold})
+            report, review = (out / "report.md").read_text(encoding="utf-8"), (out / "hand_review.md").read_text(encoding="utf-8")
+        self.assertIn("| L4 replies with a slots call | 2/3 (67%) |", report)
+        self.assertIn("| Slots asked | 3 |", report)
+        self.assertIn("| Filled with the problem's word | 3/3 (100%) |", report)
+        self.assertIn('Slots: proposed {"items": "brackets", "item": "people"}; replaced {"items": "brackets", '
+                      '"item": "bracket"}; kept {}', review)
+        self.assertIn('replaced {"item": "person"}', review)
+        # Old result folders: no slots calls at all, or calls recorded before "proposed" existed.
+        self.assertEqual(run_gold.slot_summary([{"replies": []}]), [])
+        self.assertEqual(run_gold.slot_line({"replaced": {"a": "b"}, "kept": {}}), 'Slots: replaced {"a": "b"}; kept {}')
+
+    def test_kb_review_shows_templates_and_slots(self):
+        validate = load_script("validate", ROOT / "backend" / "kb" / "validate.py")
+        pats = {p["id"]: p for p in json.loads((ROOT / "backend" / "kb" / "patterns.json").read_text(encoding="utf-8"))["patterns"]}
+        rows = validate.slot_rows(pats["stack"])
+        self.assertIn("`When an {item} closes, match it with the most recent unfinished one.`", rows[0])
+        self.assertEqual(rows[1], "| L4 slots (default) | `{items}` = items, `{item}` = item |")
+        self.assertEqual(validate.slot_rows(pats["dp-1d"]), ["| L4 slots | none: L4 serves the milestones as written |"])
 
 
 if __name__ == "__main__":

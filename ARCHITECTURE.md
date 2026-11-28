@@ -330,7 +330,7 @@ Decisions and design changes from M3:
 
 Next (in order):
 1. Cloud model benchmark (M0/M1 remainder) with the same `run_gold.py` and `probe.py`: it needs API keys and your answer to Q7. Expected to fix most retrieval misses and L1/L4 quality; to be measured.
-2. L4: tell the model to keep each KB milestone's meaning and only adapt names (the 3 L4 errors were paraphrases); then re-run.
+2. L4: tell the model to keep each KB milestone's meaning and only adapt names (the 3 L4 errors were paraphrases); then re-run. **Tried 2026-11-28 and rejected** (`eval/m3/results/20261127-231448/NOTES.md`): p05 unchanged, new errors on p09, p16 and p31, about 4 wrong vs 3. The 8B model keeps inventing specifics whatever the rule says. **Replaced by slot-filled KB milestones** (`eval/m3/results/20261128-010355/NOTES.md`): the model only supplies the statement's nouns for marked `{slot}`s, and `pipeline/milestones.py` validates them and assembles L4 from the KB text. On the 28 correctly retrieved problems, 28 are correct (v3: 22 correct, 3 partly, 3 wrong). The hints are more general than gold. `l4_mode="model"` keeps the old path.
 3. L1: still the weakest level; try letting L1 see the key observation with a stricter "do not state it" check, or a per-problem focus field, and measure leaks against usefulness.
 4. If retrieval stays weak, add a deterministic signal match (keywords in the statement) to the shortlist.
 5. M4: adversarial set and leak rates with confidence intervals; M5: FastAPI around `Tutor`.

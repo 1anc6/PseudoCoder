@@ -157,6 +157,21 @@ def retry_suffix(level, draft, problems):
             f"Write a new Level {level} hint that fixes every problem.")
 
 
+# ---------------------------------------------------------------- Level 4 slots (Settings.l4_mode "slots")
+
+# The model only names the problem's things; code checks every word and builds the hint from the KB
+# (pipeline/milestones.py). No examples: this small model copies them.
+SLOTS_SYSTEM = """You help a tutor fit a fixed outline to one programming problem. The outline names the things in the problem with generic words, marked as slots in braces. Do not write code.
+
+Return one JSON object that maps each slot name to the word or short phrase (1 to 4 words) that this problem's statement uses for that thing, copied from the statement. Keep singular or plural as in the slot's default. If nothing in the statement fits a slot, give its default unchanged."""
+
+
+def slots_user(problem, templates, slots):
+    outline = "\n".join(f"{i}. {t}" for i, t in enumerate(templates, 1))
+    listed = "\n".join(f'- {name} (default "{default}")' for name, default in slots.items())
+    return f"Outline:\n{outline}\n\nSlots:\n{listed}\n\nProblem:\n{clip(problem)}"
+
+
 # ---------------------------------------------------------------- second-pass checker
 
 CHECK_SYSTEM = """You review one hint that a tutor wrote for a student. Do not rewrite it.

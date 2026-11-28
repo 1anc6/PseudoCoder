@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "updated": "2026-11-27",
+  "version": "1.2.1",
+  "updated": "2026-11-28",
   "patterns": [
     {
       "id": "two-pointers",
@@ -15,6 +15,8 @@
       "pitfalls": ["using the same element twice when the two positions must differ", "moving the wrong index when duplicates matter", "overflow when adding two large values"],
       "c_notes": ["two int indices are all the extra state needed, so no malloc and no extra array", "the sum of two values near INT_MAX overflows int; use long long when values can be that large"],
       "related": ["sliding-window", "binary-search", "sorting"],
+      "milestone_templates": ["Start one index at each end.", "Compare the current pair with the {goal} and move the index that can improve it.", "Stop when the indices meet or the {goal} is found."],
+      "slots": {"goal": "goal"},
       "milestones": ["Start one index at each end.", "Compare the current pair with the goal and move the index that can improve it.", "Stop when the indices meet or the goal is found."]
     },
     {
@@ -30,6 +32,8 @@
       "pitfalls": ["off-by-one in the range length", "forgetting to update counts when the left edge moves"],
       "c_notes": ["for a small alphabet (26 letters, or 256 byte values) a plain int array indexed by the character replaces a hash map", "convert a char to unsigned char before using it as an index, because plain char can be negative"],
       "related": ["two-pointers", "prefix-sum", "monotonic-deque"],
+      "milestone_templates": ["Grow the {range} from the right one {element} at a time.", "While the {range} breaks the rule, shrink it from the left.", "Record the best {range} seen after each step."],
+      "slots": {"range": "range", "element": "element"},
       "milestones": ["Grow the range from the right one element at a time.", "While the range breaks the rule, shrink it from the left.", "Record the best range seen after each step."]
     },
     {
@@ -45,6 +49,8 @@
       "pitfalls": ["off-by-one: there are n + 1 totals and the first one is zero", "overflow of large sums"],
       "c_notes": ["use long long for running totals, since 100000 values of 100000 already exceed INT_MAX", "an array of a million long long values is 8 MB, so make it global or malloc it instead of a local array"],
       "related": ["hashing", "sliding-window", "segment-tree"],
+      "milestone_templates": ["Build the running totals once.", "Express each {range} as a difference of two totals.", "Answer queries or count matches using those differences."],
+      "slots": {"range": "range"},
       "milestones": ["Build the running totals once.", "Express each range as a difference of two totals.", "Answer queries or count matches using those differences."]
     },
     {
@@ -60,6 +66,8 @@
       "pitfalls": ["a hash function that breaks on negative keys", "a table that is too full: keep it under about 70 percent", "forgetting that the worst case is linear per lookup"],
       "c_notes": ["C has no built-in hash map: open addressing needs arrays for keys, values and an occupied flag", "make the table size a power of two and cast keys to an unsigned type before hashing so negative keys work"],
       "related": ["prefix-sum", "sorting", "two-pointers"],
+      "milestone_templates": ["Decide what to remember for each {element}.", "Walk through the {data}, checking the table before inserting.", "Use each lookup result to update the answer."],
+      "slots": {"element": "element", "data": "data"},
       "milestones": ["Decide what to remember for each element.", "Walk through the data, checking the table before inserting.", "Use each lookup result to update the answer."]
     },
     {
@@ -75,6 +83,8 @@
       "pitfalls": ["a comparator that subtracts and overflows", "losing original positions that are needed later"],
       "c_notes": ["qsort in stdlib.h needs a comparator function that receives two const void pointers", "return the sign of the comparison rather than a subtraction, which can overflow for large ints"],
       "related": ["two-pointers", "greedy", "binary-search"],
+      "milestone_templates": ["Put the {items} in the order that makes the answer local.", "Scan once, comparing each {item} with its neighbour.", "Keep or report the result."],
+      "slots": {"items": "items", "item": "item"},
       "milestones": ["Put the items in the order that makes the answer local.", "Scan once, comparing each item with its neighbour.", "Keep or report the result."]
     },
     {
@@ -90,6 +100,8 @@
       "pitfalls": ["a loop that never shrinks the range", "computing the middle as a sum that overflows", "finding any match when the first one is needed"],
       "c_notes": ["bsearch in stdlib.h returns any matching element, not the first one, so write your own loop for a lower bound", "compute the middle as low plus half the distance to high, to avoid int overflow"],
       "related": ["binary-search-answer", "sorting", "two-pointers"],
+      "milestone_templates": ["Keep a range that is guaranteed to contain the answer.", "Compare with the middle and discard the half that cannot contain it.", "Stop when the range is a single position."],
+      "slots": {},
       "milestones": ["Keep a range that is guaranteed to contain the answer.", "Compare with the middle and discard the half that cannot contain it.", "Stop when the range is a single position."]
     },
     {
@@ -105,6 +117,8 @@
       "pitfalls": ["starting bounds that do not contain the answer", "a check that is not one-directional", "returning the wrong side of the boundary"],
       "c_notes": ["write the check as a separate function that returns 0 or 1", "make sure the upper bound fits its type, and use long long if it can exceed about 2.1 billion"],
       "related": ["binary-search", "greedy"],
+      "milestone_templates": ["Find a lowest and highest possible answer.", "Write a check that says whether a candidate answer works.", "Narrow the range with the check until one answer remains."],
+      "slots": {},
       "milestones": ["Find a lowest and highest possible answer.", "Write a check that says whether a candidate answer works.", "Narrow the range with the check until one answer remains."]
     },
     {
@@ -120,6 +134,8 @@
       "pitfalls": ["removing from an empty stack", "forgetting to check that nothing is left at the end"],
       "c_notes": ["C has no built-in stack: an array plus an int top index is enough", "size the array by the input length, and make it global or malloc it when that is large"],
       "related": ["monotonic-stack", "recursion-divide-conquer"],
+      "milestone_templates": ["Keep unfinished {items} as you read.", "When an {item} closes, match it with the most recent unfinished one.", "Check that nothing is left unmatched at the end."],
+      "slots": {"items": "items", "item": "item"},
       "milestones": ["Keep unfinished items as you read.", "When an item closes, match it with the most recent unfinished one.", "Check that nothing is left unmatched at the end."]
     },
     {
@@ -135,6 +151,8 @@
       "pitfalls": ["storing values when distances need indices", "strict versus non-strict comparison with equal values"],
       "c_notes": ["store indices in an int array used as a stack", "fill the answer array with a default value first for elements that never get an answer"],
       "related": ["stack", "monotonic-deque"],
+      "milestone_templates": ["Scan the {items} in order, keeping the ones still waiting for an answer.", "When a new {item} resolves waiting {items}, record their answers and drop them.", "Add the new {item} to the waiting ones."],
+      "slots": {"items": "items", "item": "item"},
       "milestones": ["Scan the items in order, keeping the ones still waiting for an answer.", "When a new item resolves waiting items, record their answers and drop them.", "Add the new item to the waiting ones."]
     },
     {
@@ -150,6 +168,8 @@
       "pitfalls": ["forgetting to drop indices that have left the window", "comparing indices where values are meant, or the reverse"],
       "c_notes": ["C has no deque: an int array of size n with head and tail indices is enough, with no wrap-around needed", "store indices, not values, so you can tell when a candidate has left the window"],
       "related": ["sliding-window", "monotonic-stack", "heap"],
+      "milestone_templates": ["Keep candidate positions in decreasing order of value.", "Drop candidates that leave the {window} or are beaten by the new {item}.", "Read each {window}'s answer from the oldest candidate."],
+      "slots": {"window": "window", "item": "item"},
       "milestones": ["Keep candidate positions in decreasing order of value.", "Drop candidates that leave the window or are beaten by the new item.", "Read each window's answer from the oldest candidate."]
     },
     {
@@ -165,6 +185,8 @@
       "pitfalls": ["using a max-heap where a min-heap of size k is needed for the k-th largest", "off-by-one in the child index formulas"],
       "c_notes": ["C has no priority queue: store the heap in an array, where with 0-based indexing the children of i are at 2i + 1 and 2i + 2", "write the move-up and move-down steps as two small functions"],
       "related": ["sorting", "greedy", "dijkstra"],
+      "milestone_templates": ["Decide what the heap holds and whether the smallest or largest is on top.", "Insert {items}, removing the top when the heap grows past its intended size.", "Read the answer from the top."],
+      "slots": {"items": "items"},
       "milestones": ["Decide what the heap holds and whether the smallest or largest is on top.", "Insert items, removing the top when the heap grows past its intended size.", "Read the answer from the top."]
     },
     {
@@ -180,6 +202,8 @@
       "pitfalls": ["following the next link of a NULL node", "checking for a meeting before anyone has moved"],
       "c_notes": ["before moving the fast pointer two steps, check that it and its next node are not NULL", "compare node addresses with ==, not the values stored in the nodes"],
       "related": ["linked-list-rewiring", "two-pointers"],
+      "milestone_templates": ["Start two walkers at the head.", "Move them at different speeds, watching for the end of the list.", "Decide the answer from whether they meet."],
+      "slots": {},
       "milestones": ["Start two walkers at the head.", "Move them at different speeds, watching for the end of the list.", "Decide the answer from whether they meet."]
     },
     {
@@ -195,6 +219,8 @@
       "pitfalls": ["losing the rest of a list by overwriting a next link before saving it", "forgetting to end the new list with NULL", "using a node after it was freed"],
       "c_notes": ["a local struct node can serve as the placeholder head, so it needs no malloc", "a pointer to the link being filled (a struct node double pointer) is an alternative to a placeholder node"],
       "related": ["fast-slow-pointers"],
+      "milestone_templates": ["Set up a placeholder start and a pointer to the end of the new list.", "Repeatedly detach the right node and attach it at the end.", "Attach whatever remains and return the node after the placeholder."],
+      "slots": {},
       "milestones": ["Set up a placeholder start and a pointer to the end of the new list.", "Repeatedly detach the right node and attach it at the end.", "Attach whatever remains and return the node after the placeholder."]
     },
     {
@@ -210,6 +236,8 @@
       "pitfalls": ["allocating a new buffer in every call", "overflowing the count, which can reach about n squared over 2"],
       "c_notes": ["allocate the temporary buffer once with malloc and pass it down the calls", "an inversion count for n = 100000 can reach about 5 billion, so use long long"],
       "related": ["sorting", "backtracking"],
+      "milestone_templates": ["Split the range into two halves and solve each.", "Combine the halves, counting what crosses the middle.", "Return the combined result upward."],
+      "slots": {},
       "milestones": ["Split the range into two halves and solve each.", "Combine the halves, counting what crosses the middle.", "Return the combined result upward."]
     },
     {
@@ -225,6 +253,8 @@
       "pitfalls": ["forgetting to undo a choice after returning", "copying large arrays at every level"],
       "c_notes": ["keep the partial answer in one array with a depth counter instead of copying it at each level", "recursion depth equals the number of choices, which is small here, so the call stack is not a concern"],
       "related": ["recursion-divide-conquer", "dp-1d"],
+      "milestone_templates": ["Choose the next decision to make.", "Try each {option} that is still valid, go deeper, then undo it.", "Record a result when every decision has been made."],
+      "slots": {"option": "option"},
       "milestones": ["Choose the next decision to make.", "Try each option that is still valid, go deeper, then undo it.", "Record a result when every decision has been made."]
     },
     {
@@ -240,6 +270,8 @@
       "pitfalls": ["wrong starting values", "overflow before the modulo is taken"],
       "c_notes": ["take the modulo after each addition; long long safely holds the sum of three values below 1000000007", "for a million states, a global array or a few rolling variables avoids a huge local array"],
       "related": ["dp-2d", "dp-knapsack", "backtracking"],
+      "milestone_templates": ["Define what one state means and its starting values.", "Write how a state is built from earlier states.", "Fill the states in increasing order and read the last one."],
+      "slots": {},
       "milestones": ["Define what one state means and its starting values.", "Write how a state is built from earlier states.", "Fill the states in increasing order and read the last one."]
     },
     {
@@ -255,6 +287,8 @@
       "pitfalls": ["off-by-one between string positions and table positions", "a full table too large for memory"],
       "c_notes": ["a 5001 by 5001 int table is about 100 MB, so keep only two rows when only the final value is needed", "large tables must be global or malloc'd, never local"],
       "related": ["dp-1d", "dp-knapsack"],
+      "milestone_templates": ["Define the state for two beginning lengths and the empty cases.", "Express each state from neighbours with smaller lengths.", "Fill the table row by row and read the final corner."],
+      "slots": {},
       "milestones": ["Define the state for two beginning lengths and the empty cases.", "Express each state from neighbours with smaller lengths.", "Fill the table row by row and read the final corner."]
     },
     {
@@ -270,6 +304,8 @@
       "pitfalls": ["going through capacities from small to large in the one-array version, which lets an item be taken twice", "entries left uninitialised"],
       "c_notes": ["with a single array, go through capacities from high to low so each item is used at most once", "W + 1 long long values are enough; make the array global if W is large"],
       "related": ["dp-1d", "dp-2d", "greedy"],
+      "milestone_templates": ["Define the best value for every capacity so far.", "For each {item}, update the capacities so the {item} is used at most once.", "Read the best value within the limit."],
+      "slots": {"item": "item"},
       "milestones": ["Define the best value for every capacity so far.", "For each item, update the capacities so the item is used at most once.", "Read the best value within the limit."]
     },
     {
@@ -285,6 +321,8 @@
       "pitfalls": ["a rule that looks right but fails on a small counterexample", "inconsistent handling of ties"],
       "c_notes": ["keep each item in a struct and use qsort with a comparator on the key field", "compare keys by sign rather than subtraction to avoid overflow"],
       "related": ["sorting", "heap", "dp-knapsack"],
+      "milestone_templates": ["Choose the order that brings the safe choice first.", "Go through the {items}, taking each one that fits with what you already chose.", "Count or sum what you took."],
+      "slots": {"items": "items"},
       "milestones": ["Choose the order that brings the safe choice first.", "Go through the items, taking each one that fits with what you already chose.", "Count or sum what you took."]
     },
     {
@@ -300,6 +338,8 @@
       "pitfalls": ["marking cells visited when they are taken out instead of when they are added, which adds duplicates", "neighbour checks that go out of bounds"],
       "c_notes": ["C has no queue: an int array of size V with head and tail indices works because each node enters once", "store a grid cell as one int (row times width plus column), and make large grids global or malloc them"],
       "related": ["dfs", "dijkstra", "topological-sort"],
+      "milestone_templates": ["Start from the {source} at distance zero.", "Repeatedly take the oldest discovered {position} and discover its unvisited neighbours.", "Stop when the {target} is reached or nothing is left."],
+      "slots": {"source": "source", "position": "position", "target": "target"},
       "milestones": ["Start from the source at distance zero.", "Repeatedly take the oldest discovered position and discover its unvisited neighbours.", "Stop when the target is reached or nothing is left."]
     },
     {
@@ -315,6 +355,8 @@
       "pitfalls": ["recursion too deep on large grids", "marking visited too late, so cells are explored twice"],
       "c_notes": ["recursive exploration of a 1000 by 1000 grid can overflow the call stack, so use an explicit stack array", "build adjacency lists from flat arrays (head, next, target) instead of many small mallocs"],
       "related": ["bfs", "union-find", "topological-sort"],
+      "milestone_templates": ["Go through every {point}, skipping ones already visited.", "From each new start, visit everything reachable and mark it.", "Count how many starts you made."],
+      "slots": {"point": "point"},
       "milestones": ["Go through every point, skipping ones already visited.", "From each new start, visit everything reachable and mark it.", "Count how many starts you made."]
     },
     {
@@ -330,6 +372,8 @@
       "pitfalls": ["not detecting a cycle (fewer than V tasks were output)", "mixing 1-based and 0-based numbering"],
       "c_notes": ["store edges in flat arrays (head, next, target) for adjacency lists", "a plain int array with head and tail indices holds the ready tasks"],
       "related": ["bfs", "dfs"],
+      "milestone_templates": ["Count the prerequisites of every {task}.", "Repeatedly take a {task} with none left and reduce the counts of {tasks} that depend on it.", "If some {tasks} were never taken, report a cycle."],
+      "slots": {"task": "task", "tasks": "tasks"},
       "milestones": ["Count the prerequisites of every task.", "Repeatedly take a task with none left and reduce the counts of tasks that depend on it.", "If some tasks were never taken, report a cycle."]
     },
     {
@@ -345,6 +389,8 @@
       "pitfalls": ["linking items that are not leaders", "forgetting to make every item its own parent at the start"],
       "c_notes": ["two int arrays, parent and size, are the whole structure", "an iterative leader search avoids deep recursion before paths are shortened"],
       "related": ["dfs", "mst"],
+      "milestone_templates": ["Give every {item} its own group.", "For each merge, find both leaders and attach the smaller group to the larger.", "Answer same-group questions by comparing leaders."],
+      "slots": {"item": "item"},
       "milestones": ["Give every item its own group.", "For each merge, find both leaders and attach the smaller group to the larger.", "Answer same-group questions by comparing leaders."]
     },
     {
@@ -360,6 +406,8 @@
       "pitfalls": ["processing outdated heap entries instead of skipping them", "overflow when distances are added"],
       "c_notes": ["the heap holds structs with a long long distance and an int node", "start distances at a large value such as a quarter of LLONG_MAX so adding an edge cannot overflow"],
       "related": ["bfs", "heap", "floyd-warshall", "bellman-ford"],
+      "milestone_templates": ["Set the start distance to zero and every other distance to infinity.", "Repeatedly finalise the closest unfinished {node} and try to improve its neighbours.", "Report the distances when no unfinished {nodes} remain."],
+      "slots": {"node": "node", "nodes": "nodes"},
       "milestones": ["Set the start distance to zero and every other distance to infinity.", "Repeatedly finalise the closest unfinished node and try to improve its neighbours.", "Report the distances when no unfinished nodes remain."]
     },
     {
@@ -375,6 +423,8 @@
       "pitfalls": ["relaxing from a node whose distance is still infinite", "stopping before V - 1 rounds", "reporting a negative cycle that the start cannot reach"],
       "c_notes": ["store edges as one array of structs holding start, end and weight; no adjacency list is needed", "use long long distances and skip edges whose start is still infinite, so no overflow occurs"],
       "related": ["dijkstra", "floyd-warshall"],
+      "milestone_templates": ["Set the start distance to zero and all others to infinity.", "Go over every {edge} V - 1 times, improving distances where an {edge} gives a cheaper route.", "Run one more round; any further improvement means a negative cycle."],
+      "slots": {"edge": "edge"},
       "milestones": ["Set the start distance to zero and all others to infinity.", "Go over every edge V - 1 times, improving distances where an edge gives a cheaper route.", "Run one more round; any further improvement means a negative cycle."]
     },
     {
@@ -390,6 +440,8 @@
       "pitfalls": ["taking an edge inside one group, which makes a cycle", "a disconnected graph, where fewer than V - 1 edges are taken"],
       "c_notes": ["store edges as structs and qsort them by cost", "use long long for the total cost"],
       "related": ["union-find", "greedy", "sorting"],
+      "milestone_templates": ["Order the {edges} from cheapest to most expensive.", "Take each {edge} that joins two different groups.", "Stop after V - 1 {edges}, or report that the graph is disconnected."],
+      "slots": {"edges": "edges", "edge": "edge"},
       "milestones": ["Order the edges from cheapest to most expensive.", "Take each edge that joins two different groups.", "Stop after V - 1 edges, or report that the graph is disconnected."]
     },
     {
@@ -405,6 +457,8 @@
       "pitfalls": ["operator precedence: the bitwise operators bind more weakly than comparisons", "shifting a signed value into the sign bit"],
       "c_notes": ["put bitwise tests in parentheses, because & and ^ bind more weakly than ==", "use unsigned types for shifts, and a 64-bit type for shifts of 32 or more"],
       "related": ["hashing"],
+      "milestone_templates": ["Find a bitwise property that makes pairs cancel.", "Combine all {values} in one pass.", "Read the answer from the accumulator."],
+      "slots": {"values": "values"},
       "milestones": ["Find a bitwise property that makes pairs cancel.", "Combine all values in one pass.", "Read the answer from the accumulator."]
     },
     {
@@ -420,6 +474,8 @@
       "pitfalls": ["not handling missing children", "recursion as deep as the tree is tall"],
       "c_notes": ["check for a NULL node at the very start of the recursive function", "a chain-shaped tree of 100000 nodes can overflow the call stack, so use an explicit stack if the height can be large"],
       "related": ["recursion-divide-conquer", "dfs"],
+      "milestone_templates": ["Decide what each node must report to its parent.", "Handle the children first, then combine their reports at the node.", "Return the root's report."],
+      "slots": {},
       "milestones": ["Decide what each node must report to its parent.", "Handle the children first, then combine their reports at the node.", "Return the root's report."]
     },
     {
@@ -435,6 +491,8 @@
       "pitfalls": ["an array that is too small (the recursive layout needs up to 4n nodes)", "mixing inclusive and exclusive range ends", "forgetting to recompute the pieces above a changed value"],
       "c_notes": ["keep the tree in a global array of 4n entries; with the root at index 1, the children of node i are at 2i and 2i + 1", "use long long for sums, and pass each node's range as function arguments instead of storing it"],
       "related": ["prefix-sum", "heap", "recursion-divide-conquer"],
+      "milestone_templates": ["Build the answer for every piece from the single values upward.", "For a query, combine the few pieces that exactly cover the range.", "For an update, change the value and recompute every piece above it."],
+      "slots": {},
       "milestones": ["Build the answer for every piece from the single values upward.", "For a query, combine the few pieces that exactly cover the range.", "For an update, change the value and recompute every piece above it."]
     },
     {
@@ -450,6 +508,8 @@
       "pitfalls": ["off-by-one when building the border table", "missing overlapping matches"],
       "c_notes": ["the C standard promises no running time for strstr, so do not rely on it for worst-case inputs of a million characters", "read long strings into a large global buffer and call strlen once, not in a loop condition"],
       "related": ["hashing"],
+      "milestone_templates": ["For each beginning of the pattern, find its longest border.", "Scan the text once, using the borders to shift after a mismatch.", "Record a match whenever the whole pattern has matched."],
+      "slots": {},
       "milestones": ["For each beginning of the pattern, find its longest border.", "Scan the text once, using the borders to shift after a mismatch.", "Record a match whenever the whole pattern has matched."]
     },
     {
@@ -465,6 +525,8 @@
       "pitfalls": ["putting the intermediate node in an inner loop instead of the outermost one", "adding two infinite distances and overflowing"],
       "c_notes": ["use long long distances and skip a pair when either part is still infinite", "a 400 by 400 long long matrix is about 1.3 MB, so make it global"],
       "related": ["dijkstra", "dp-2d", "bellman-ford"],
+      "milestone_templates": ["Start with direct {road} lengths and zero from each {city} to itself.", "For each possible stop, try to improve every pair by going through it.", "Answer the queries from the final table."],
+      "slots": {"road": "road", "city": "city"},
       "milestones": ["Start with direct road lengths and zero from each city to itself.", "For each possible stop, try to improve every pair by going through it.", "Answer the queries from the final table."]
     },
     {
@@ -480,6 +542,8 @@
       "pitfalls": ["starting to cross out at 2p instead of p times p (correct but slower)", "the square of a number overflowing int"],
       "c_notes": ["a char array of ten million and one entries is about 10 MB, so make it global", "compare the square in long long so it cannot overflow"],
       "related": [],
+      "milestone_templates": ["Mark every number from 2 as possibly prime.", "For each number still marked, cross out its multiples.", "Answer each {question} from the marks."],
+      "slots": {"question": "question"},
       "milestones": ["Mark every number from 2 as possibly prime.", "For each number still marked, cross out its multiples.", "Answer each question from the marks."]
     }
   ]

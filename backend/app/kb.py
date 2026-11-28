@@ -34,6 +34,10 @@ class Pattern:
     c_notes: list
     related: list
     milestones: list
+    # The milestones with the problem's things marked as {slot}, and each slot's default text (KB v1.2).
+    # Defaults keep older KB files loading; a pattern without templates gets a model-written Level 4.
+    milestone_templates: list = field(default_factory=list)
+    slots: dict = field(default_factory=dict)
     regexes: list = field(default_factory=list, repr=False)
 
     def __post_init__(self):

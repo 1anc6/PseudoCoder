@@ -8,7 +8,7 @@ Files:
 
 | File | What it holds |
 |---|---|
-| `patterns.json` | One entry per technique pattern (32 in v1.1). Hidden from students; fed to the hint prompt. |
+| `patterns.json` | One entry per technique pattern (32 in v1.2). Hidden from students; fed to the hint prompt. |
 | `../../eval/gold/gold_set.json` | Hand-written problems, each labelled with its pattern, a judged student attempt, and gold hints for L1-L4. Used for evaluation and as rotating prompt examples. |
 | `validate.py` | Checks both files. Run it after every edit: `python backend/kb/validate.py`. |
 
@@ -28,7 +28,9 @@ Files:
 | `pitfalls` | string list | Common mistakes. Used by "review my approach". |
 | `c_notes` | string list | C-specific facts. Written as prose, never code, because models copy them. |
 | `related` | id list | Neighbouring patterns. |
-| `milestones` | 1-3 strings | Generic plain-English outline. Hidden reference for L4. |
+| `milestones` | 1-3 strings | Generic plain-English outline. Hidden reference for L4, the verdict and the L4 fallback. |
+| `milestone_templates` | strings, one per milestone | The milestones with the nouns that name the problem's own things marked as `{slot}` ("When an `{item}` closes, ..."). A grounded L4 hint is built from these (`Settings.l4_mode = "slots"`): the model only proposes the problem's word for each slot, and code checks it (`app/pipeline/milestones.py`). |
+| `slots` | object | Each slot's default text, used when the model's word is rejected. Filling every slot with its default must give back `milestones` exactly. Mark things in the problem (items, cells, roads), never a role in the solution (value, answer) or words the model could swap (pattern, text). Singular and plural are separate slots (`item`, `items`); code puts every value in its default's number and gives such a pair one stem. A pattern with nothing worth marking has no markers and `{}`. |
 
 ## Gold problem
 
@@ -45,6 +47,7 @@ Files:
 - Every field present, with the right type; ids unique; `related`, `pattern` and `alt_patterns` point at real patterns.
 - Every regex compiles, and each pattern's own `name` matches its `name_patterns`.
 - No code anywhere (fences, `#include`, declarations, C loops, statements ending in `;`). The KB is copied into prompts, and M1 showed models copy what they are given.
+- Milestone templates: one per milestone; every `{marker}` has a slot and every slot is used; filling the defaults gives back `milestones` exactly; each default is 1 to 4 plain words (letters, digits, spaces, hyphens, apostrophes).
 - Gold hints: L1 and L2 do not name the pattern or its alternatives; L3 names the pattern; L4 has at most 3 numbered milestones.
 - Every pattern is covered by at least one gold problem.
 

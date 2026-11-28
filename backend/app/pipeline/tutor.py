@@ -9,6 +9,8 @@ Flow (ARCHITECTURE.md section 4):
                      anything else   : the student's idea -> verdict -> feedback + next level
 Every hint: grounded prompt -> deterministic guardrails -> optional model checker (off by default)
 -> retry with the problems (max_retries) -> KB fallback.
+Except a grounded Level 4 (Settings.l4_mode "slots"): the KB milestones, with the problem's own words in
+marked slots. The model only proposes those words, and code checks them (milestones.py).
 """
 import hashlib
 import re
@@ -16,7 +18,7 @@ from dataclasses import dataclass, field
 
 from ..config import Settings
 from ..kb import KB, Pattern
-from . import fallbacks, guardrails, prompts
+from . import fallbacks, guardrails, milestones, prompts
 
 NEXT_WORDS = {"next", "n", "hint", "more", "next hint", "another hint", "more please", "next please", "continue"}
 CODE_REQUEST = [
@@ -55,7 +57,7 @@ class Reply:
     kind: str  # hint, gate, end, out_of_scope
     text: str
     level: int = 0
-    source: str = ""  # model or fallback (hints only)
+    source: str = ""  # model, kb (filled KB milestones) or fallback (hints only)
     drafts: list = field(default_factory=list)  # [{"text", "problems"}] for every hint draft
     feedback: str = ""
 
@@ -151,8 +153,8 @@ class Tutor:
         s.trace.append(entry)
         return c, entry
 
-    def _json(self, s, step, system, user, max_tokens=300):
-        c, entry = self._call(s, step, system, user, json_mode=True, max_tokens=max_tokens)
+    def _json(self, s, step, system, user, max_tokens=300, **extra):
+        c, entry = self._call(s, step, system, user, json_mode=True, max_tokens=max_tokens, **extra)
         data = guardrails.parse_json(c.text)
         entry["parsed"] = data is not None
         if data is None:
@@ -249,7 +251,26 @@ class Tutor:
         pool.sort(key=lambda g: hashlib.md5((s.problem + g["id"]).encode()).hexdigest())
         return [{"statement": g["statement"], "hint": g["hints"][f"l{level}"]} for g in pool[: self.settings.n_examples]]
 
+    def _serve_outline(self, s):
+        """Grounded Level 4 from the KB milestones; the model only names the problem's things."""
+        p = s.pattern
+        data = None
+        if p.slots:  # nothing to ask when a pattern marks no slots
+            data = self._json(s, "slots", prompts.SLOTS_SYSTEM,
+                              prompts.slots_user(s.problem, p.milestone_templates, p.slots), max_tokens=100, level=4)
+        text, trace = milestones.hint(p, data, problem=s.problem, banned=s.banned)
+        if p.slots:
+            s.trace[-1].update(trace)  # proposed, replaced, kept
+        # Checked words cannot add code or milestones, but the guardrails keep the last word.
+        problems = guardrails.check_hint(text, 4, own=p, banned=s.banned, verdict=s.verdict)
+        served, source = (fallbacks.hint(4, p), "fallback") if problems else (text, "kb")
+        s.history.append((4, served))
+        s.level = 4
+        return Reply("hint", served, level=4, source=source, drafts=[{"text": text, "problems": problems}])
+
     def _serve(self, s, level):
+        if level == 4 and self.settings.l4_mode == "slots" and s.pattern is not None and s.pattern.milestone_templates:
+            return self._serve_outline(s)
         examples = self._examples(s, level)
         user = prompts.hint_user(level, reference=self._reference(s, level), problem=s.problem, history=s.history,
                                  attempt=s.attempt, feedback=s.feedback or "none", examples=examples)

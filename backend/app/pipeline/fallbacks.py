@@ -35,4 +35,9 @@ def hint(level, pattern=None, *, technique="", complexity=""):
     if level == 3:
         return (f"Technique: {pattern.name}. Why it fits: {_sentence(pattern.key_observation)} "
                 f"C note: {_sentence(pattern.c_notes[0])}")
-    return " ".join(f"{i}. {_sentence(m)}" for i, m in enumerate(pattern.milestones[:3], 1))
+    return outline(pattern.milestones)
+
+
+def outline(milestones):
+    """Milestones as one numbered Level 4 hint: "1. ... 2. ... 3. ..." (at most 3)."""
+    return " ".join(f"{i}. {_sentence(m)}" for i, m in enumerate(milestones[:3], 1))

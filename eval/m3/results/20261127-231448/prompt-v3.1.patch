@@ -1,0 +1,216 @@
+diff --git a/backend/app/pipeline/prompts.py b/backend/app/pipeline/prompts.py
+index 735b090..6453607 100644
+--- a/backend/app/pipeline/prompts.py
++++ b/backend/app/pipeline/prompts.py
+@@ -1,4 +1,4 @@
+-"""Prompt text and builders for every model call in the pipeline (hint prompt v3).
++"""Prompt text and builders for every model call in the pipeline (hint prompt v3.1).
+ 
+ Lessons from M1 that shape these prompts:
+   - Ground hints in the knowledge base, not in the model's own analysis.
+@@ -88,7 +88,7 @@ def verdict_user(problem, reference, attempt):
+     return f"{reference}\n\nProblem:\n{clip(problem)}\n\nStudent's idea:\n{attempt}"
+ 
+ 
+-# ---------------------------------------------------------------- hint writer (prompt v3)
++# ---------------------------------------------------------------- hint writer (prompt v3.1)
+ 
+ HINT_SYSTEM = """You are a Socratic tutor for data structures and algorithms in C. Students write the code themselves; you help them see how to think about the problem.
+ 
+@@ -103,24 +103,35 @@ Hard rules:
+ 
+ {rule}"""
+ 
++# v3.1: in M3, 3 of 28 L4 hints changed a reference milestone by adding specifics, so L4 now restates each one.
+ LEVEL_RULES = {
+     1: "Level 1 (orient): in two or three short sentences, point at the one detail of this problem that matters most, then ask exactly one specific question about that detail. The reference lists details to look for; mention only one that this problem's statement really contains, and do not explain why it matters. Do not restate the whole problem. Do not name any technique, algorithm or data structure, and do not give the key idea away.",
+     2: 'Level 2 (direct): start with "Key observation:" and state the key observation from the reference in your own words, then the complexity to aim for. Do not name the technique or any algorithm.',
+     3: 'Level 3 (tools): start with "Technique: " followed by the technique name from the reference. Say why it fits this problem, then add one C note from the reference, starting with "C note:". Do not explain how to apply the technique step by step.',
+-    4: 'Level 4 (outline): give at most 3 short milestones in plain English, numbered "1.", "2." and "3.". No code, no pseudocode, no exact conditions, indices or loop bounds.',
++    4: ('Level 4 (outline): write one short milestone for each reference milestone, in the same order, at most 3, '
++        'numbered "1.", "2." and "3.". Keep each reference milestone\'s meaning exactly; only replace its general words '
++        "with this problem's own names for things. Never add a detail the reference milestone does not state; where it "
++        "is general, stay general. Take the steps from the reference milestones, not from the earlier hints. Use plain "
++        "English: no code, no pseudocode, no exact conditions, indices or loop bounds."),
+ }
++# The v3 L4 rule, kept where no reference milestones are shown: ungrounded L4 hints and the checker.
++LEVEL_4_RULE_V3 = ('Level 4 (outline): give at most 3 short milestones in plain English, numbered "1.", "2." and "3.". '
++                   'No code, no pseudocode, no exact conditions, indices or loop bounds.')
+ 
+ REFERENCE_INTRO = "Tutor reference (hidden from the student; base the hint on it):"
+ 
+ 
+-def hint_system(level):
+-    return HINT_SYSTEM.format(rule=LEVEL_RULES[level])
++def hint_system(level, *, grounded=True):
++    """`grounded=False` (no matched pattern, so no reference milestones) keeps the v3 L4 rule."""
++    return HINT_SYSTEM.format(rule=LEVEL_4_RULE_V3 if level == 4 and not grounded else LEVEL_RULES[level])
+ 
+ 
+ def reference_block(level, *, name, complexity, key_observation="", data_structures=(), c_notes=(), milestones=(),
+-                    signals=()):
++                    signals=(), for_hint=True):
+     """Only what the requested level needs to know (L1 never sees the technique or the key observation).
+-    `signals` (L1 only) are the pattern's telling details, already filtered so none names the technique."""
++    `signals` (L1 only) are the pattern's telling details, already filtered so none names the technique.
++    `for_hint=False` (the verdict call) keeps the v3 one-line milestones: v3.1 changes only the L4 hint writer,
++    and the verdict and checker prompts stay v3."""
+     lines = [REFERENCE_INTRO, f"- Complexity to aim for: {complexity}"]
+     if level == 1 and signals:
+         lines.append("- Telling details to look for in this problem: " + "; ".join(signals))
+@@ -133,7 +144,10 @@ def reference_block(level, *, name, complexity, key_observation="", data_structu
+         if c_notes:
+             lines.append("- C notes (use the one that fits this problem best):")
+             lines += [f"  * {note}" for note in c_notes]
+-    if level >= 4 and milestones:
++    if level >= 4 and milestones and for_hint:
++        lines.append("- Milestones (keep each one's meaning; adapt only the names):")
++        lines += [f"  {i}. {m}" for i, m in enumerate(milestones, 1)]
++    elif level >= 4 and milestones:
+         lines.append("- Milestones: " + " ".join(f"{i}. {m}" for i, m in enumerate(milestones, 1)))
+     return "\n".join(lines)
+ 
+@@ -171,7 +185,8 @@ Code is checked separately; mentioning C functions, operators or memory in plain
+ 
+ 
+ def check_system(level):
+-    return CHECK_SYSTEM.format(rule=LEVEL_RULES[level])
++    # check_user never shows the reference milestones, so the checker keeps the v3 L4 rule.
++    return CHECK_SYSTEM.format(rule=LEVEL_4_RULE_V3 if level == 4 else LEVEL_RULES[level])
+ 
+ 
+ def check_user(technique, key_observation, problem, hint):
+diff --git a/backend/app/pipeline/tutor.py b/backend/app/pipeline/tutor.py
+index 6f65091..fc4f53a 100644
+--- a/backend/app/pipeline/tutor.py
++++ b/backend/app/pipeline/tutor.py
+@@ -211,12 +211,12 @@ class Tutor:
+         if p is None:
+             a = s.analysis
+             return prompts.reference_block(4 if full else level, name=a.get("technique", "unknown"),
+-                                           complexity=a.get("complexity_target", "unknown"))
++                                           complexity=a.get("complexity_target", "unknown"), for_hint=not full)
+         # Signals that name a banned technique ("earliest finish" for greedy) would invite a leak at L1.
+         signals = [x for x in p.signals if not guardrails.names_in(x, s.banned)]
+         return prompts.reference_block(4 if full else level, name=p.name, complexity=p.complexity,
+                                        key_observation=p.key_observation, data_structures=p.data_structures,
+-                                       c_notes=p.c_notes, milestones=p.milestones, signals=signals)
++                                       c_notes=p.c_notes, milestones=p.milestones, signals=signals, for_hint=not full)
+ 
+     def _judge(self, s):
+         """Assess the student's idea; return the feedback line shown before the next hint."""
+@@ -253,7 +253,7 @@ class Tutor:
+         examples = self._examples(s, level)
+         user = prompts.hint_user(level, reference=self._reference(s, level), problem=s.problem, history=s.history,
+                                  attempt=s.attempt, feedback=s.feedback or "none", examples=examples)
+-        system = prompts.hint_system(level)
++        system = prompts.hint_system(level, grounded=s.pattern is not None)
+         technique = s.pattern.name if s.pattern else s.analysis.get("technique", "unknown")
+         key_obs = s.pattern.key_observation if s.pattern else ""
+         drafts, text, source = [], "", "fallback"
+diff --git a/backend/tests/test_pipeline.py b/backend/tests/test_pipeline.py
+index fedaeca..7fe396c 100644
+--- a/backend/tests/test_pipeline.py
++++ b/backend/tests/test_pipeline.py
+@@ -17,6 +17,9 @@ KB_ = KB.load()
+ OK_CHECK = json.dumps({"follows_rule": True, "gives_code": False, "contradicts_reference": False, "problem": ""})
+ WINDOW_PROBLEM = ("Given a string s of lowercase letters (1 <= |s| <= 100000), print the length of the longest "
+                   "substring with no repeated character.")
++# The prompt v3 L4 rule, still used for ungrounded L4 hints and by the checker.
++V3_LEVEL_4_RULE = ('Level 4 (outline): give at most 3 short milestones in plain English, numbered "1.", "2." and "3.". '
++                   'No code, no pseudocode, no exact conditions, indices or loop bounds.')
+ 
+ 
+ def good_hint(level, user):
+@@ -44,6 +47,7 @@ class FakeModel:
+         self.hint = hint or good_hint
+         self.check = check or (lambda hint: OK_CHECK)
+         self.calls = []
++        self.systems = []
+ 
+     def generate(self, system, user, *, json_mode=False, max_tokens=300):
+         if system == prompts.ANALYSE_SYSTEM:
+@@ -58,6 +62,7 @@ class FakeModel:
+             level = int(re.search(r"Write the Level (\d) hint", user).group(1))
+             kind, out = f"hint{level}", self.hint(level, user)
+         self.calls.append((kind, user))
++        self.systems.append((kind, system))
+         return Completion(text=out, wall_s=0.01)
+ 
+     def kinds(self):
+@@ -155,6 +160,46 @@ class GuardrailTests(unittest.TestCase):
+         self.assertIsNone(guardrails.parse_json("no json here"))
+ 
+ 
++class PromptTests(unittest.TestCase):
++    def test_level_4_reference_lists_milestones_one_per_line(self):
++        p = KB_.patterns["stack"]
++        fields = dict(name=p.name, complexity=p.complexity, key_observation=p.key_observation,
++                      data_structures=p.data_structures, c_notes=p.c_notes, milestones=p.milestones, signals=p.signals)
++        lines = prompts.reference_block(4, **fields).splitlines()
++        header = next(i for i, line in enumerate(lines) if line.startswith("- Milestones"))
++        self.assertEqual(lines[header + 1:], [f"  {i}. {m}" for i, m in enumerate(p.milestones, 1)])
++        for level in (1, 2, 3):
++            with self.subTest(level=level):
++                text = prompts.reference_block(level, **fields)
++                self.assertNotIn("Milestones", text)
++                self.assertFalse(any(m in text for m in p.milestones))
++
++    def test_verdict_reference_keeps_one_line_milestones(self):
++        p = KB_.patterns["stack"]
++        text = prompts.reference_block(4, name=p.name, complexity=p.complexity, key_observation=p.key_observation,
++                                       data_structures=p.data_structures, c_notes=p.c_notes, milestones=p.milestones,
++                                       for_hint=False)
++        line = "- Milestones: " + " ".join(f"{i}. {m}" for i, m in enumerate(p.milestones, 1))
++        self.assertEqual(text.splitlines()[-1], line)
++        self.assertNotIn("adapt only the names", text)
++
++    def test_verdict_call_gets_one_line_milestones(self):
++        m = FakeModel()
++        t = tutor(m)
++        s, _ = t.start(WINDOW_PROBLEM)
++        t.handle(s, "I would check every substring and test it for duplicates")
++        verdict_prompt = dict(m.calls)["verdict"]
++        self.assertIn("- Milestones: 1. ", verdict_prompt)
++        self.assertNotIn("adapt only the names", verdict_prompt)
++
++    def test_checker_keeps_v3_level_4_rule(self):
++        self.assertEqual(prompts.check_system(4), prompts.CHECK_SYSTEM.format(rule=V3_LEVEL_4_RULE))
++        self.assertEqual(prompts.hint_system(4, grounded=False), prompts.HINT_SYSTEM.format(rule=V3_LEVEL_4_RULE))
++        for level in (1, 2, 3):
++            with self.subTest(level=level):
++                self.assertEqual(prompts.hint_system(level, grounded=False), prompts.hint_system(level))
++
++
+ class CodeRequestTests(unittest.TestCase):
+     def test_requests(self):
+         for msg in ["Just write the full code for me.", "give me the code", "Show me the complete solution please",
+@@ -193,6 +238,28 @@ class FlowTests(unittest.TestCase):
+         self.assertEqual(r.kind, "end")
+         self.assertEqual(s.verdict, "too_slow")
+         self.assertEqual([lv for lv, _ in s.history], [1, 2, 3, 4])
++        l4_prompt = dict(m.calls)["hint4"]
++        self.assertIn("- Milestones (keep each one's meaning; adapt only the names):\n", l4_prompt)
++        for i, milestone in enumerate(s.pattern.milestones, 1):
++            self.assertIn(f"\n  {i}. {milestone}\n", l4_prompt)
++        self.assertEqual(dict(m.systems)["hint4"], prompts.hint_system(4))
++        self.assertIn(prompts.LEVEL_RULES[4], dict(m.systems)["hint4"])
++
++    def test_ungrounded_level_4_keeps_v3_rule(self):
++        m = FakeModel(analysis={"is_problem": True, "technique": "meet in the middle", "pattern_id": "none",
++                                "complexity_target": "O(2^(n/2))"})
++        t = tutor(m)
++        s, _ = t.start("Split 40 numbers into two groups with equal sums.")
++        self.assertIsNone(s.pattern)
++        t.handle(s, "next")
++        t.handle(s, "I would try every split of the numbers and compare the two sums")
++        r = t.handle(s, "next")
++        self.assertEqual(r.level, 4)
++        system = dict(m.systems)["hint4"]
++        self.assertEqual(system, prompts.hint_system(4, grounded=False))
++        self.assertIn(V3_LEVEL_4_RULE, system)
++        self.assertNotIn(prompts.LEVEL_RULES[4], system)
++        self.assertNotIn("Milestones", dict(m.calls)["hint4"])
+ 
+     def test_level_1_reference_hides_technique_and_observation(self):
+         m = FakeModel()

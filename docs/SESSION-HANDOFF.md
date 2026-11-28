@@ -30,7 +30,7 @@ history cached on client and server. The laptop is only for development and eval
 |---|---|
 | M0 decisions | Architecture and hosting plan settled. Free-tier limits not yet checked. Q6 (GitHub account?) and Q7 (OK to send problem text to a free third-party LLM API?) are open. |
 | M1 model benchmark | Local half done (llama3.1:8b chosen). Cloud half needs API keys from you. |
-| M2 knowledge base | Built: `backend/kb/patterns.json` v1.1.1 (32 patterns), `eval/gold/gold_set.json` v1.1 (32 problems). **Your review of `docs/kb-review.md` is pending.** |
+| M2 knowledge base | Built: `backend/kb/patterns.json` v1.2.1 (32 patterns, with L4 slots), `eval/gold/gold_set.json` v1.1 (32 problems). **Your review of `docs/kb-review.md` is pending.** |
 | M3 pipeline via CLI | **Done 2026-11-27.** Passes the gold set mechanically. Quality is limited by the 8B model (see below). |
 | M4-M7 | Not started (adversarial eval, API + web UI, deploy, refine). |
 
@@ -66,8 +66,14 @@ Long runs go in the background; results land in `eval/m3/results/`.
 1. **Cloud model benchmark**: needs API keys (set them as environment variables yourself) and your answer
    to Q7. Add a cloud provider class next to `providers/ollama.py`, then run `run_gold.py` and `probe.py`
    with it. The checker may be worth turning on again for a stronger model (`--checker`).
-2. **L4 fix**: tell the model to keep each KB milestone's meaning and only adapt names (3 of 28 correctly
-   retrieved L4s were wrong paraphrases: p05, p09, p20). Re-run and compare.
+2. **L4 fix**: tried and rejected on 2026-11-28 (run `eval/m3/results/20261127-231448`, see its `NOTES.md`).
+   A stricter "keep each milestone's meaning, add no details" rule left p05 unchanged and swapped the p09 and
+   p20 errors for new ones on p09, p16 and p31 (about 4 wrong vs 3 before). The code is back to v3; the patch
+   is saved in that folder. **Replaced on 2026-11-28 by slot-filled KB milestones** (run
+   `eval/m3/results/20261128-010355`, see its `NOTES.md`): the model only names the problem's nouns, code
+   validates them and assembles L4 from the KB. 28/28 correctly retrieved L4s are correct, with no grammar
+   slips, against 22/28 for v3. The hints are more general than gold. `l4_mode="model"` keeps the old path
+   for the cloud comparison. KB is now v1.2.1, so `docs/kb-review.md` was re-rendered and shows the slots.
 3. **L1 fix**: still the weakest level (leaks p05, p07, p17, p22; false details p03, p14, p32).
 4. If retrieval stays weak on the cloud model, add a deterministic keyword match from the statement to the shortlist.
 5. M4 adversarial set and leak rates with confidence intervals; M5 FastAPI around `Tutor`, then the React UI.
