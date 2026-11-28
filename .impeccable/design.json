@@ -1,0 +1,814 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:35:46.008Z",
+  "title": "Design System: PseudoCoder",
+  "extensions": {
+    "colorMeta": {
+      "study-black": {
+        "role": "primary",
+        "displayName": "Study Black",
+        "canonical": "#17191c",
+        "oklch": "oklch(21.3% 0.007 258.4)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404244",
+          "#5f6165",
+          "#808286",
+          "#a3a5a8",
+          "#c8c9cb",
+          "#eeeef0"
+        ]
+      },
+      "study-black-hover": {
+        "role": "primary",
+        "displayName": "Study Black, hover",
+        "canonical": "#2a2d31",
+        "oklch": "oklch(29.6% 0.008 255.6)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6166",
+          "#7f8387",
+          "#a3a5a9",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Primary White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "tutor-lavender": {
+        "role": "secondary",
+        "displayName": "Tutor Lavender",
+        "canonical": "#e9e4f6",
+        "oklch": "oklch(92.8% 0.025 298.6)",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#26242a",
+          "#43404a",
+          "#635f6c",
+          "#84808e",
+          "#a6a3af",
+          "#cac8d0",
+          "#efedf2"
+        ]
+      },
+      "tutor-lavender-strong": {
+        "role": "secondary",
+        "displayName": "Tutor Lavender, strong",
+        "canonical": "#d9d1f0",
+        "oklch": "oklch(87.7% 0.043 297.3)",
+        "tonalRamp": [
+          "#0c0a10",
+          "#26232e",
+          "#433f50",
+          "#635d75",
+          "#847e97",
+          "#a7a1b6",
+          "#cac7d5",
+          "#efedf6"
+        ]
+      },
+      "lavender-ink": {
+        "role": "secondary",
+        "displayName": "Lavender Ink",
+        "canonical": "#4a3c7a",
+        "oklch": "oklch(40.2% 0.101 291.6)",
+        "tonalRamp": [
+          "#0b0916",
+          "#25203b",
+          "#433b64",
+          "#625791",
+          "#8378b5",
+          "#a59ece",
+          "#c9c4e7",
+          "#eeecff"
+        ]
+      },
+      "focus-violet": {
+        "role": "secondary",
+        "displayName": "Focus Violet",
+        "canonical": "#5b4fc4",
+        "oklch": "oklch(50.6% 0.176 282.8)",
+        "tonalRamp": [
+          "#09071e",
+          "#211d4c",
+          "#3b357f",
+          "#584fb6",
+          "#7772dc",
+          "#9a9bef",
+          "#c1c3ff",
+          "#e9ebff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#191c20",
+        "oklch": "oklch(22.5% 0.009 255.6)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6166",
+          "#7f8387",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#434a53",
+        "oklch": "oklch(40.6% 0.018 254.7)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222529",
+          "#3e4249",
+          "#5b626a",
+          "#7c838c",
+          "#a0a6ad",
+          "#c5c9cf",
+          "#eceff2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#4f5761",
+        "oklch": "oklch(45.3% 0.019 254.0)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#22252a",
+          "#3d4249",
+          "#5b626b",
+          "#7b838d",
+          "#9fa6ad",
+          "#c5cacf",
+          "#eceff2"
+        ]
+      },
+      "field-base": {
+        "role": "neutral",
+        "displayName": "Backdrop Grey",
+        "canonical": "#d8dbe0",
+        "oklch": "oklch(89.1% 0.008 260.7)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a3a5a8",
+          "#c8c9cb",
+          "#eeeef0"
+        ]
+      },
+      "field-sage": {
+        "role": "neutral",
+        "displayName": "Backdrop Sage",
+        "canonical": "#d3dad7",
+        "oklch": "oklch(88.2% 0.009 168.7)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232625",
+          "#3f4341",
+          "#5d6360",
+          "#7e8481",
+          "#a2a6a4",
+          "#c7cac8",
+          "#edefee"
+        ]
+      },
+      "field-stone": {
+        "role": "neutral",
+        "displayName": "Backdrop Stone",
+        "canonical": "#dddbd7",
+        "oklch": "oklch(89.2% 0.006 84.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#434240",
+          "#63615e",
+          "#84827f",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "field-lavender": {
+        "role": "neutral",
+        "displayName": "Backdrop Lavender",
+        "canonical": "#d9d8e6",
+        "oklch": "oklch(88.7% 0.019 289.3)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252429",
+          "#424149",
+          "#61606b",
+          "#82818c",
+          "#a4a4ad",
+          "#c9c8cf",
+          "#eeeef2"
+        ]
+      },
+      "student-mist": {
+        "role": "neutral",
+        "displayName": "Student Mist",
+        "canonical": "#dfe7f3",
+        "oklch": "oklch(92.5% 0.018 258.4)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222529",
+          "#3e4249",
+          "#5c626b",
+          "#7c838c",
+          "#a0a5ad",
+          "#c6c9cf",
+          "#eceff2"
+        ]
+      },
+      "verdict-works-bg": {
+        "role": "status",
+        "displayName": "Works, background",
+        "canonical": "#dff1e4",
+        "oklch": "oklch(94.1% 0.026 154.5)",
+        "tonalRamp": [
+          "#090c0a",
+          "#212722",
+          "#3b453e",
+          "#57655b",
+          "#78877c",
+          "#9da8a0",
+          "#c3ccc6",
+          "#ebf0ec"
+        ]
+      },
+      "verdict-works-ink": {
+        "role": "status",
+        "displayName": "Works, ink",
+        "canonical": "#1f6a3b",
+        "oklch": "oklch(46.6% 0.105 152.0)",
+        "tonalRamp": [
+          "#030f06",
+          "#0f2c18",
+          "#204d2e",
+          "#317046",
+          "#549366",
+          "#83b38f",
+          "#b2d3b9",
+          "#e1f4e5"
+        ]
+      },
+      "verdict-amber-bg": {
+        "role": "status",
+        "displayName": "Partly right, background",
+        "canonical": "#f6ead2",
+        "oklch": "oklch(94.0% 0.034 84.6)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29251c",
+          "#484134",
+          "#69604e",
+          "#8b816e",
+          "#aca495",
+          "#cec9bd",
+          "#f1eee8"
+        ]
+      },
+      "verdict-amber-ink": {
+        "role": "status",
+        "displayName": "Partly right, ink",
+        "canonical": "#84560f",
+        "oklch": "oklch(49.3% 0.100 71.3)",
+        "tonalRamp": [
+          "#120901",
+          "#332107",
+          "#593b12",
+          "#81581f",
+          "#a47942",
+          "#c19e75",
+          "#ddc5a8",
+          "#fbecdb"
+        ]
+      },
+      "verdict-rose-bg": {
+        "role": "status",
+        "displayName": "Wrong, background",
+        "canonical": "#f6dfe3",
+        "oklch": "oklch(92.3% 0.026 5.7)",
+        "tonalRamp": [
+          "#0e0a0b",
+          "#2b2324",
+          "#4b3e40",
+          "#6d5c5f",
+          "#8f7d80",
+          "#b0a1a3",
+          "#d1c6c8",
+          "#f3edee"
+        ]
+      },
+      "verdict-rose-ink": {
+        "role": "status",
+        "displayName": "Wrong, ink",
+        "canonical": "#962b3e",
+        "oklch": "oklch(45.9% 0.142 14.6)",
+        "tonalRamp": [
+          "#180406",
+          "#40141a",
+          "#6c2831",
+          "#9c3d4a",
+          "#c25f6a",
+          "#db8b92",
+          "#f2b8bb",
+          "#ffe5e6"
+        ]
+      },
+      "glass-window": {
+        "role": "neutral",
+        "displayName": "Window Glass",
+        "canonical": "rgb(210 213 220 / 0.74)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404246",
+          "#5f6167",
+          "#808288",
+          "#a3a5aa",
+          "#c8c9cc",
+          "#edeef0"
+        ]
+      },
+      "glass-main": {
+        "role": "neutral",
+        "displayName": "Main Glass",
+        "canonical": "rgb(242 244 247 / 0.84)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#a4a5a7",
+          "#c8c9ca",
+          "#eeeeef"
+        ]
+      },
+      "glass-composer": {
+        "role": "neutral",
+        "displayName": "Composer Glass",
+        "canonical": "rgb(246 247 248 / 0.72)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#414242",
+          "#606162",
+          "#818283",
+          "#a4a5a6",
+          "#c9c9c9",
+          "#eeeeef"
+        ]
+      },
+      "glass-drawer": {
+        "role": "neutral",
+        "displayName": "Drawer Glass",
+        "canonical": "rgb(240 241 243 / 0.86)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "rgb(255 255 255 / 0.95)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "card-peek": {
+        "role": "neutral",
+        "displayName": "Peek White",
+        "canonical": "rgb(255 255 255 / 0.6)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "fill-soft": {
+        "role": "neutral",
+        "displayName": "Soft Fill",
+        "canonical": "rgb(24 28 33 / 0.05)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232528",
+          "#3f4246",
+          "#5d6267",
+          "#7e8389",
+          "#a2a5aa",
+          "#c7c9cd",
+          "#edeff0"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgb(24 28 33 / 0.08)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232528",
+          "#3f4246",
+          "#5d6267",
+          "#7e8389",
+          "#a2a5aa",
+          "#c7c9cd",
+          "#edeff0"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "rgb(24 28 33 / 0.14)",
+        "note": "Translucent; composited over the backdrop. Ramp is of the opaque base colour.",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232528",
+          "#3f4246",
+          "#5d6267",
+          "#7e8389",
+          "#a2a5aa",
+          "#c7c9cd",
+          "#edeff0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing title only; 24 px on phones."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Wordmark and dialog titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Side-panel section titles."
+      },
+      "body-read": {
+        "displayName": "Body Read",
+        "purpose": "Hint text, the one reading size."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chat bubbles and the composer input (16 px on phones)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, pills, segmented tabs, session titles (520 to 560)."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Level chips, verdict chips, Demo badge; lock reasons at 400."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Inside a student's pasted code block only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window",
+        "value": "0 32px 80px -32px rgb(38 44 52 / 0.34), 0 10px 28px -14px rgb(38 44 52 / 0.16)",
+        "purpose": "Desktop window pane only."
+      },
+      {
+        "name": "card",
+        "value": "0 18px 40px -20px rgb(38 44 52 / 0.3), 0 3px 8px -3px rgb(38 44 52 / 0.1)",
+        "purpose": "The front hint card."
+      },
+      {
+        "name": "peek",
+        "value": "0 12px 28px -18px rgb(38 44 52 / 0.26), 0 2px 6px -3px rgb(38 44 52 / 0.08)",
+        "purpose": "Peeking cards and the verdict bubble."
+      },
+      {
+        "name": "pill",
+        "value": "0 8px 20px -10px rgb(38 44 52 / 0.26), 0 1px 3px rgb(38 44 52 / 0.08)",
+        "purpose": "Composer and action pill."
+      },
+      {
+        "name": "button",
+        "value": "0 4px 12px -5px rgb(38 44 52 / 0.3), 0 1px 2px rgb(38 44 52 / 0.08)",
+        "purpose": "Black buttons; removed on a disabled primary pill."
+      },
+      {
+        "name": "drawer",
+        "value": "0 24px 64px -24px rgb(38 44 52 / 0.36)",
+        "purpose": "Phone drawer and sheets."
+      }
+    ],
+    "glass": [
+      {
+        "name": "glass-blur",
+        "value": "blur(28px) saturate(150%)",
+        "purpose": "Main card glass."
+      },
+      {
+        "name": "glass-blur-soft",
+        "value": "blur(18px) saturate(140%)",
+        "purpose": "Composer and drawer."
+      },
+      {
+        "name": "glass-blur-window",
+        "value": "blur(32px) saturate(110%)",
+        "purpose": "Window pane; low saturation keeps it grey."
+      },
+      {
+        "name": "glass-border",
+        "value": "rgb(255 255 255 / 0.62)",
+        "purpose": "Hairline on glass."
+      },
+      {
+        "name": "solid-window",
+        "value": "#d4d6db",
+        "purpose": "Fallback without backdrop-filter."
+      },
+      {
+        "name": "solid-main",
+        "value": "#eef0f2",
+        "purpose": "Fallback without backdrop-filter."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Entrances, presses, the deal, the segmented indicator."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Deck position swaps."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Phone drawer."
+      },
+      {
+        "name": "dur-press",
+        "value": "160ms",
+        "purpose": "Press scale to 0.97, pointer presses only."
+      },
+      {
+        "name": "dur-tip",
+        "value": "150ms",
+        "purpose": "Tooltips and small colour changes."
+      },
+      {
+        "name": "dur-indicator",
+        "value": "200ms",
+        "purpose": "Segmented indicator slide."
+      },
+      {
+        "name": "dur-swap",
+        "value": "240ms",
+        "purpose": "Deck card swaps."
+      },
+      {
+        "name": "dur-deal",
+        "value": "260ms",
+        "purpose": "A new hint dealt from the right peek."
+      },
+      {
+        "name": "dur-enter",
+        "value": "300ms",
+        "purpose": "Turn fade-in."
+      },
+      {
+        "name": "dur-drawer",
+        "value": "300ms",
+        "purpose": "Drawer in."
+      },
+      {
+        "name": "dur-drawer-exit",
+        "value": "200ms",
+        "purpose": "Drawer out; exits run faster than entrances."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "759.98px",
+        "note": "max-width; edge-to-edge window, top bar, drawer."
+      },
+      {
+        "name": "panel",
+        "value": "1180px",
+        "note": "min-width for the docked side panel; below it the panel is a drawer."
+      },
+      {
+        "name": "deck-floating-pill",
+        "value": "712px",
+        "note": "container min-width; the action pill floats beside the deck."
+      },
+      {
+        "name": "deck-narrow",
+        "value": "520px",
+        "note": "container max-width; 20 px peek slivers."
+      }
+    ],
+    "layout": [
+      {
+        "name": "rail",
+        "value": "72px"
+      },
+      {
+        "name": "panel",
+        "value": "280px"
+      },
+      {
+        "name": "column",
+        "value": "600px"
+      },
+      {
+        "name": "inset",
+        "value": "16px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one black action on a screen, such as Start on the landing form.",
+      "html": "<button class=\"ds-btn-primary ds-press\">Start with this problem</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; font: 600 14px/1 var(--font, 'Inter Variable', Inter, system-ui, sans-serif); color: var(--on-primary, #fff); background: var(--primary, #17191c); box-shadow: var(--shadow-button, 0 4px 12px -5px rgb(38 44 52 / 0.3), 0 1px 2px rgb(38 44 52 / 0.08)); cursor: pointer; } @media (hover: hover) and (pointer: fine) { .ds-btn-primary:hover { background: var(--primary-hover, #2a2d31); } } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #5b4fc4); outline-offset: 2px; } @media (prefers-reduced-motion: no-preference) { .ds-press { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-press:active { transform: scale(0.97); } }"
+    },
+    {
+      "name": "Send Button",
+      "kind": "button",
+      "refersTo": "button-send",
+      "description": "Black circle with an up arrow; when blocked it stays black and only the arrow dims.",
+      "html": "<div style=\"display:flex;gap:12px\"><button class=\"ds-send ds-press\" aria-label=\"Send\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg></button><button class=\"ds-send\" aria-label=\"Send\" aria-disabled=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg></button></div>",
+      "css": ".ds-send { width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--on-primary, #fff); background: var(--primary, #17191c); box-shadow: var(--shadow-button, 0 4px 12px -5px rgb(38 44 52 / 0.3), 0 1px 2px rgb(38 44 52 / 0.08)); cursor: pointer; } .ds-send svg { transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-send[aria-disabled='true'] { color: rgb(255 255 255 / 0.5); cursor: default; } @media (hover: hover) and (pointer: fine) { .ds-send:not([aria-disabled='true']):hover { background: var(--primary-hover, #2a2d31); } } .ds-send:focus-visible { outline: 2px solid var(--focus, #5b4fc4); outline-offset: 2px; } @media (prefers-reduced-motion: no-preference) { .ds-press { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-press:active { transform: scale(0.97); } }"
+    },
+    {
+      "name": "Action Chip",
+      "kind": "chip",
+      "refersTo": "chip-action",
+      "description": "Composer chips; a locked chip shows its reason beside it.",
+      "html": "<div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:8px\"><button class=\"ds-chip\" aria-disabled=\"true\">Next hint</button><button class=\"ds-chip ds-press\">Review my approach</button><span class=\"ds-chip-reason\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg> Share your idea to unlock L3</span></div>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 16px; border-radius: 999px; font: 520 13px/1 var(--font, 'Inter Variable', Inter, system-ui, sans-serif); color: var(--ink, #191c20); background: rgb(255 255 255 / 0.78); border: 1px solid var(--line, rgb(24 28 33 / 0.08)); white-space: nowrap; cursor: pointer; } .ds-chip[aria-disabled='true'] { color: var(--ink-3, #4f5761); background: rgb(255 255 255 / 0.42); cursor: default; } .ds-chip[aria-pressed='true'] { color: var(--lavender-ink, #4a3c7a); background: var(--lavender, #e9e4f6); border-color: var(--lavender-strong, #d9d1f0); } @media (hover: hover) and (pointer: fine) { .ds-chip:not([aria-disabled='true']):hover { background: #fff; border-color: var(--line-strong, rgb(24 28 33 / 0.14)); } } .ds-chip-reason { display: inline-flex; align-items: center; gap: 5px; font: 400 12px/1.35 var(--font, 'Inter Variable', Inter, system-ui, sans-serif); color: var(--ink-2, #434a53); } .ds-chip:focus-visible { outline: 2px solid var(--focus, #5b4fc4); outline-offset: 2px; } @media (prefers-reduced-motion: no-preference) { .ds-press { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-press:active { transform: scale(0.97); } }"
+    },
+    {
+      "name": "Level Chip",
+      "kind": "chip",
+      "refersTo": "chip-level",
+      "description": "Labels every hint card with its level and name.",
+      "html": "<span class=\"ds-level-chip\">L2 · Key observation</span>",
+      "css": ".ds-level-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 var(--font, 'Inter Variable', Inter, system-ui, sans-serif); color: var(--lavender-ink, #4a3c7a); background: var(--lavender, #e9e4f6); white-space: nowrap; }"
+    },
+    {
+      "name": "Hint Deck",
+      "kind": "custom",
+      "refersTo": "hint-card",
+      "description": "The signature: front hint card, earlier level peeking left, locked next level peeking right.",
+      "html": "<div class=\"ds-deck\"><div class=\"ds-deck-card ds-peek ds-left\"><span class=\"ds-edge\"><b>L1</b>Orient</span></div><div class=\"ds-deck-card ds-peek ds-right ds-locked\"><span class=\"ds-edge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>Share your idea to unlock L3</span></div><article class=\"ds-deck-card ds-front\"><span class=\"ds-level-chip\">L2 · Key observation</span><p>When a letter repeats, the start of a valid stretch only ever needs to move forward, never back, so each position is entered and left once. Aim for O(n).</p></article></div>",
+      "css": ".ds-deck { --sliver: 76px; --shift: calc(var(--sliver) + 4%); position: relative; display: grid; width: min(100%, calc(440px + 2 * var(--sliver))); margin-inline: auto; font-family: var(--font, 'Inter Variable', Inter, system-ui, sans-serif); } .ds-deck-card { grid-area: 1 / 1; position: relative; margin-inline: var(--sliver); min-height: 176px; border-radius: 20px; border: 1px solid rgb(255 255 255 / 0.9); transition: transform 240ms cubic-bezier(0.77, 0, 0.175, 1); } .ds-front { z-index: 3; padding: 20px 24px 24px; background: var(--card, rgb(255 255 255 / 0.95)); box-shadow: var(--shadow-card, 0 18px 40px -20px rgb(38 44 52 / 0.3), 0 3px 8px -3px rgb(38 44 52 / 0.1)); } .ds-front p { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink, #191c20); text-wrap: pretty; } .ds-peek { z-index: 2; background: var(--card-peek, rgb(255 255 255 / 0.6)); box-shadow: var(--shadow-peek, 0 12px 28px -18px rgb(38 44 52 / 0.26), 0 2px 6px -3px rgb(38 44 52 / 0.08)); } .ds-left { transform: translateX(calc(-1 * var(--shift))) scale(0.92); } .ds-right { transform: translateX(var(--shift)) scale(0.92); } .ds-locked { background: rgb(255 255 255 / 0.5); border-style: dashed; border-color: rgb(24 28 33 / 0.14); box-shadow: none; } .ds-edge { position: absolute; top: 0; bottom: 0; width: calc(var(--sliver) / 0.92); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px; font-size: 12px; line-height: 1.35; color: var(--ink-2, #434a53); } .ds-left .ds-edge { left: 0; } .ds-right .ds-edge { right: 0; align-items: flex-end; text-align: right; } .ds-edge b { font-weight: 650; color: var(--lavender-ink, #4a3c7a); } .ds-level-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--lavender-ink, #4a3c7a); background: var(--lavender, #e9e4f6); } @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .ds-left:hover { transform: translateX(calc(-1 * var(--shift) - 6px)) scale(0.92); } }"
+    },
+    {
+      "name": "Student Bubble",
+      "kind": "card",
+      "refersTo": "bubble-student",
+      "description": "The student's own turn, right-aligned in Student Mist.",
+      "html": "<div style=\"display:flex;justify-content:flex-end\"><p class=\"ds-bubble-student\">I think I can keep a window and move the left edge when a letter repeats.</p></div>",
+      "css": ".ds-bubble-student { margin: 0; max-width: 80%; padding: 12px 16px; border-radius: 16px; background: var(--bubble-student, #dfe7f3); font: 400 14px/1.55 var(--font, 'Inter Variable', Inter, system-ui, sans-serif); color: var(--ink, #191c20); }"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "Floating frosted composer: chips, the input pill and the black send.",
+      "html": "<form class=\"ds-composer\" onsubmit=\"return false\"><div class=\"ds-composer-row\"><label class=\"ds-field\"><span style=\"position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)\">Message</span><textarea rows=\"1\" placeholder=\"Describe your idea\"></textarea></label><button class=\"ds-send\" aria-label=\"Send\" aria-disabled=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg></button></div></form>",
+      "css": ".ds-composer { max-width: 640px; padding: 12px; border-radius: 24px; background: var(--glass-composer, rgb(246 247 248 / 0.72)); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--glass-border, rgb(255 255 255 / 0.62)); box-shadow: var(--shadow-pill, 0 8px 20px -10px rgb(38 44 52 / 0.26), 0 1px 3px rgb(38 44 52 / 0.08)); font-family: var(--font, 'Inter Variable', Inter, system-ui, sans-serif); } .ds-composer-row { display: flex; align-items: flex-end; gap: 8px; } .ds-field { position: relative; flex: 1; min-width: 0; border-radius: 20px; background: var(--fill-soft, rgb(24 28 33 / 0.05)); border: 1px solid transparent; transition: border-color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-field:focus-within { border-color: var(--line-strong, rgb(24 28 33 / 0.14)); background: rgb(255 255 255 / 0.7); } .ds-field:has(textarea:focus-visible) { outline: 2px solid var(--focus, #5b4fc4); outline-offset: 2px; } .ds-field textarea { display: block; width: 100%; resize: none; border: 0; outline: none; background: transparent; padding: 10px 16px; font-family: inherit; font-size: 14px; line-height: 20px; color: var(--ink, #191c20); caret-color: var(--focus, #5b4fc4); } .ds-field textarea::placeholder { color: var(--ink-3, #4f5761); opacity: 1; } .ds-send { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center; color: rgb(255 255 255 / 0.5); background: var(--primary, #17191c); box-shadow: var(--shadow-button, 0 4px 12px -5px rgb(38 44 52 / 0.3), 0 1px 2px rgb(38 44 52 / 0.08)); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Recent / Favorite switch in the side panel; the white indicator slides in 200 ms.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><span class=\"ds-seg-ind\"></span><button class=\"ds-seg-tab\" role=\"tab\" aria-selected=\"true\">Recent</button><button class=\"ds-seg-tab\" role=\"tab\" aria-selected=\"false\">Favorite</button></div>",
+      "css": ".ds-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 220px; padding: 4px; border-radius: 999px; background: rgb(24 28 33 / 0.045); font-family: var(--font, 'Inter Variable', Inter, system-ui, sans-serif); } .ds-seg-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(38 44 52 / 0.14); transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-seg:has(.ds-seg-tab:nth-of-type(2)[aria-selected='true']) .ds-seg-ind { transform: translateX(100%); } .ds-seg-tab { position: relative; z-index: 1; height: 32px; border: 0; border-radius: 999px; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2, #434a53); cursor: pointer; } .ds-seg-tab[aria-selected='true'] { color: var(--ink, #191c20); } .ds-seg-tab:focus-visible { outline: 2px solid var(--focus, #5b4fc4); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Frosted Deck",
+    "overview": "PseudoCoder is a quiet study surface. The window is cool pearl-grey frosted glass laid over a soft backdrop of grey, sage, stone and lavender fields, and the one object on it that matters is the hint deck: the current hint is a bright white card held in front, the earlier level peeks out on the left, and the next level waits on the right, dashed and locked until the student shares an idea. Everything else (the rail, the header, the side panel, the composer) stays lower in value and lower in contrast so the deck reads first.\n\nThe system is pinned to the user's reference image (`docs/design/reference-ui.jpg`) as a close match: the same three-pane layout, glass, pill controls and spacing, with hint cards in place of images and hint progress in place of a model picker. Density is airy. Students come back several times a week and read many hints per session, so reading speed beats spectacle: one reading size (15 px at 1.6), one accent, one black action.\n\nMotion is short and purposeful. One authored arrival exists, the deal: a new hint card slides forward from the right-peek pose where the waiting card sat. Everything else fades or does nothing.",
+    "keyCharacteristics": [
+      "Frosted glass in three layers: window pane, main card, composer.",
+      "The hint deck: front card, left peek, right peek, with a dealt arrival.",
+      "One tutor accent (lavender); one action colour (study black); verdict colours only on verdicts.",
+      "Inter throughout; monospace only inside student code.",
+      "Pills for every control; 20 to 28 px radii for containers."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "section": "colors",
+        "body": "Lavender is the only hue in the interface chrome. Green, amber and rose belong to verdicts; using them for anything else (success toasts, tags, decoration) makes a verdict look like chrome."
+      },
+      {
+        "name": "The Black Means Go Rule",
+        "section": "colors",
+        "body": "Study Black is reserved for the action that moves the session forward. A screen shows one black control at a time, two at most when a confirm dialog sits over the composer."
+      },
+      {
+        "name": "The Measured Contrast Rule",
+        "section": "colors",
+        "body": "Every text colour is checked against the composited glass it actually sits on, not against white. The ratios live in `frontend/README.md`; a new surface adds its row before it ships."
+      },
+      {
+        "name": "The One Reading Size Rule",
+        "section": "typography",
+        "body": "Hint text is 15 px at 1.6 everywhere, desktop and phone. Hierarchy inside a card comes from the level chip and weight, never from a second body size."
+      },
+      {
+        "name": "The Monospace Is Student Rule",
+        "section": "typography",
+        "body": "Monospace marks the student's own code. The tutor never shows code, so a tutor surface never uses the code face."
+      },
+      {
+        "name": "The Glass Has A Floor Rule",
+        "section": "elevation",
+        "body": "Every glass surface has a near-solid fallback (`#d4d6db` window, `#eef0f2` main) when `backdrop-filter` is missing, so text contrast never depends on blur."
+      },
+      {
+        "name": "The Locked Card Is Flat Rule",
+        "section": "elevation",
+        "body": "The locked next card drops its shadow and takes a dashed hairline. Being unreachable reads as absence of lift, not as a grey-out."
+      }
+    ],
+    "dos": [
+      "Do keep the front hint card the brightest, highest object on the screen: Card White, Card shadow, 15 px reading type.",
+      "Do put lavender only on tutor-owned things: level chips, the Demo badge, the tutor avatar, the side-panel level chip.",
+      "Do keep every control a full pill or a circle, at 32 to 44 px tall.",
+      "Do use the custom curves: `cubic-bezier(0.23, 1, 0.32, 1)` for entrances and presses, `cubic-bezier(0.77, 0, 0.175, 1)` for deck swaps, `cubic-bezier(0.32, 0.72, 0, 1)` for the drawer; exits faster than entrances.",
+      "Do gate hover styles behind `(hover: hover) and (pointer: fine)`, and let keyboard-initiated changes land without animation.",
+      "Do check new text against the composited glass and add the ratio to `frontend/README.md`."
+    ],
+    "donts": [
+      "Don't use green, amber or rose outside a verdict chip.",
+      "Don't show a technique name anywhere before L3, including session titles and peek edges.",
+      "Don't set tutor text in monospace or show code in a tutor surface.",
+      "Don't grey out the send button when blocked; keep it black and dim the arrow.",
+      "Don't add a second authored animation beside the deal; bubbles and other turns use the plain fade.",
+      "Don't use the reference's product name or logo."
+    ]
+  }
+}
